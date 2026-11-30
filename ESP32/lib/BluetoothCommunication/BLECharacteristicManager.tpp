@@ -65,6 +65,7 @@ void BLECharacteristicManager<SendableType>::setData(String stringRepresentation
     if (!error) {
         this->data = temp;
         pCharacteristic->setValue((uint8_t *)&this->data.value(), sizeof(this->data.value()));
+        pCharacteristic->notify();
         Serial.println((String("DEBUG Updated characteristic with id: ") +
                         static_cast<int>(this->getCharacteristicID()) +
                         " from string: " +
@@ -86,6 +87,7 @@ void inline BLECharacteristicManager<String>::setData(String stringRepresentatio
         this->data = temp;
         // Pass the string directly
         pCharacteristic->setValue((uint8_t *)this->data.value().c_str(), this->data.value().length());
+        pCharacteristic->notify();
         Serial.println(String("DEBUG Updated characteristic with id: ") +
                        static_cast<int>(this->getCharacteristicID()) +
                        " from string: " +
