@@ -1,10 +1,14 @@
 #pragma once
 
+enum PlatePosition {
+    WHITE,
+    RED,
+    MIDDLE
+};
+
 void initServo();
 
 void openDoor();
 void closeDoor();
 
-void sendPlateToMiddle();
-void sendPlateToWhite();
-void sendPlateToRed();
+void sendPlateToPosition(PlatePosition position);

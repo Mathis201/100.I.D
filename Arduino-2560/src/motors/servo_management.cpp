@@ -4,14 +4,20 @@
 constexpr int indexDoor = 0;  // Servo qui ouvre la porte de la rampe
 constexpr int indexPlate = 1; // Servo pour choisir quel pastille rouge ou blanc et porter à la rampe
 
-constexpr int plateWhiteAngle = 10;
-constexpr int plateMiddleAngle = 90;
-constexpr int plateRedAngle = 170;
+constexpr int kPlateWhiteAngle = 40;
+constexpr int kPlateMiddleAngle = 90;
+constexpr int kPlateRedAngle = 140;
+
+constexpr int kMiddleMovementOffset = 10;
+
+PlatePosition lastPlatePosition;
 
 void initServo() {
     SERVO_Enable(indexDoor);
     SERVO_Enable(indexPlate);
-    // openDoor();
+
+    lastPlatePosition = MIDDLE;
+    sendPlateToPosition(MIDDLE);
 }
 
 void openDoor() { // Ouvre la porte pour faire tomber la pastille
@@ -22,14 +28,22 @@ void closeDoor() { // Ferme la porte
     // SERVO_SetAngle(0,0); // Meme chose doit trouver le set point
 }
 
-void sendPlateToMiddle() {
-    SERVO_SetAngle(indexPlate, plateMiddleAngle);
-}
+void sendPlateToPosition(PlatePosition position) {
+    if (position == MIDDLE) {
+        int offset = 0;
+        if (lastPlatePosition == RED) {
+            offset = -10;
+        } else if (lastPlatePosition == WHITE) {
+            offset = 10;
+        }
+        SERVO_SetAngle(indexPlate, kPlateMiddleAngle + offset);
 
-void sendPlateToWhite() {
-    SERVO_SetAngle(indexPlate, plateWhiteAngle);
-}
+    } else if (position == WHITE) {
+        SERVO_SetAngle(indexPlate, kPlateWhiteAngle);
 
-void sendPlateToRed() {
-    SERVO_SetAngle(indexPlate, plateRedAngle);
+    } else if (position == RED) {
+        SERVO_SetAngle(indexPlate, kPlateRedAngle);
+    }
+
+    lastPlatePosition = position;
 }
