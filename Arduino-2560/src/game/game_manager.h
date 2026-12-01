@@ -10,6 +10,7 @@ void setPlayerCreatedGrid(int newPlayerGrid[kGridSize][kGridSize]);
 
 ShotResult registerRobotShot(Coord robotShot);
 
-ShotResult registerPlayerShot(Coord playerShot);
+void registerPlayerShot(Coord playerShot);
+ShotResult getLastPlayerShotResult();
 
 Coord getNextRobotShot();

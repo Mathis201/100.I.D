@@ -15,6 +15,13 @@ enum class ShotResult : uint8_t {
     _COUNT
 };
 
+enum class GameWinner : uint8_t {
+    NONE,
+    PLAYER,
+    ROBOT,
+    _COUNT
+};
+
 struct Coord {
     int x;
     int y;
