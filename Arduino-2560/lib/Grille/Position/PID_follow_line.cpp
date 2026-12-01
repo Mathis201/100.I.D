@@ -273,8 +273,6 @@ float Motor_Calc(int ton){
     {
         return (Live_Error * KP_N + Deriv * KD_N);
     }
-    
-    
 
 }
 
