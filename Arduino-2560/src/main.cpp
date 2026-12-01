@@ -110,7 +110,7 @@ void loop() {
         // receivedGrid = false;
         // receivedAlgorithmStrength = false;
         // requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
-        // requestSendMessage("0", SerialMessageID::IS_GAME_OVER);
+        // requestSendMessage("0", SerialMessageID::GAME_WINNER);
 
         // markAllMessagesAsRead();
         // switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
@@ -231,7 +231,7 @@ void loop() {
 
     case GAME_OVER: {
         // TODO: send game over message, play sound?
-        // requestSendMessage("1", SerialMessageID::IS_GAME_OVER);
+        // requestSendMessage("1", SerialMessageID::GAME_WINNER);
         break;
     }
 

@@ -30,7 +30,7 @@ DataType stringToData(const String &stringData, SerialMessageID messageID, bool 
     error = false;
 
     switch (messageID) {
-    case SerialMessageID::IS_GAME_OVER:
+    case SerialMessageID::GAME_WINNER:
     case SerialMessageID::IS_NEW_GAME_REQUESTED:
     case SerialMessageID::IS_BLUETOOTH_CONNECTED:
     case SerialMessageID::IS_RESET_REQUESTED: {
@@ -138,7 +138,7 @@ DataType stringToData(const String &stringData, SerialMessageID messageID, bool 
 template <typename DataType>
 String dataToString(const DataType &data, SerialMessageID messageID) {
     switch (messageID) {
-    case SerialMessageID::IS_GAME_OVER:
+    case SerialMessageID::GAME_WINNER:
     case SerialMessageID::IS_NEW_GAME_REQUESTED:
     case SerialMessageID::IS_BLUETOOTH_CONNECTED:
     case SerialMessageID::IS_RESET_REQUESTED:

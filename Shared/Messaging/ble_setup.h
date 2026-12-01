@@ -15,7 +15,7 @@ namespace GameInfoService {
         const std::string UUID = "6b85c9b7-2736-4adc-b87d-bfa97e767329";
     };
 
-    namespace IsGameOverCharacteristic {
+    namespace GameWinnerCharacteristic {
         const std::string UUID = "5fc69066-dde4-4cef-b026-82c06f86a1f6";
     };
 
