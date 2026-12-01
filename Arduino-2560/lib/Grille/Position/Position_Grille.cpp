@@ -19,8 +19,8 @@ float pourcentage_ton_detect = .85;
 int Next_Step = 0;
 bool Already_Requested = false;
 bool Already_Detected = false;
-long aR;
-long aL;
+long Angle_Ini_Right;
+long Angle_Ini_Left;
 
 // -----------------------------------------------------------------------------------------
 
@@ -57,11 +57,17 @@ bool Update_Reach_Position_XY() // Switch case
                 Already_Requested = true;
             }
 
+
             if (areProfilesDone())
             {
                 Already_Requested = false;
                 Action = Next_Step;
             }
+            else
+            {
+                updateMotorProfiles();
+            }
+            
 
         break;
     
@@ -164,14 +170,16 @@ bool Update_Reach_Position_XY() // Switch case
             if (areProfilesDone() && (Already_Requested != true))
             {
                 requestTurnDegrees(105);
-                aR = ENCODER_Read(RIGHT);
-                aL = ENCODER_Read(LEFT);
+                Angle_Ini_Right = ENCODER_Read(RIGHT);
+                Angle_Ini_Left = ENCODER_Read(LEFT);
                 updateMotorProfiles();
                 Fonc_Orientation(-1);
                 Already_Requested = true;
             }
 
-            if (getAngleSince(aL,aR) >= 0.9*105)
+          
+
+            if (getAngleSince(Angle_Ini_Left,Angle_Ini_Right) >= 0.9*105)
             {
                 Next_Step = Retrouver_ligne;
 
@@ -183,6 +191,11 @@ bool Update_Reach_Position_XY() // Switch case
 
                 }
             }
+            else
+            {
+                updateMotorProfiles();
+            }
+            
             
             break;
 
@@ -191,14 +204,15 @@ bool Update_Reach_Position_XY() // Switch case
             if (areProfilesDone() && (Already_Requested != true))
             {
                 requestTurnDegrees(-105);
-                aR = ENCODER_Read(RIGHT);
-                aL = ENCODER_Read(LEFT);
+                Angle_Ini_Right = ENCODER_Read(RIGHT);
+                Angle_Ini_Left = ENCODER_Read(LEFT);
                 updateMotorProfiles();
                 Fonc_Orientation(1);
                 Already_Requested = true;
             }
 
-            if (getAngleSince(aL,aR) <= 0.9*-105)
+
+            if (getAngleSince(Angle_Ini_Left,Angle_Ini_Right) <= 0.9*-105)
             {
 
                 Next_Step = Retrouver_ligne;
@@ -211,6 +225,11 @@ bool Update_Reach_Position_XY() // Switch case
 
                 }
             }
+            else
+            {
+                updateMotorProfiles();
+            }
+            
             
             break;
     case U_Turn:
@@ -218,14 +237,16 @@ bool Update_Reach_Position_XY() // Switch case
             if (areProfilesDone() && (Already_Requested != true))
             {
                 requestTurnDegrees(-200);
-                updateMotorProfiles();
-                aR = ENCODER_Read(RIGHT);
-                aL = ENCODER_Read(LEFT);
+                Angle_Ini_Right = ENCODER_Read(RIGHT);
+                Angle_Ini_Left = ENCODER_Read(LEFT);
                 Fonc_Orientation(2);
+                updateMotorProfiles();
                 Already_Requested = true;
             }
+            
+            
 
-            if (getAngleSince(aL,aR) >= -0.95*200)
+            if (getAngleSince(Angle_Ini_Left,Angle_Ini_Right) >= -0.95*200)
             {
                 Next_Step = Retrouver_ligne;
 
@@ -237,6 +258,11 @@ bool Update_Reach_Position_XY() // Switch case
 
                 }
             }
+            else
+            {
+                updateMotorProfiles();
+            }
+            
             break;
 
     case decelerate_To_0:
@@ -247,20 +273,39 @@ bool Update_Reach_Position_XY() // Switch case
         updateMotorProfiles();
         Already_Requested = true;
         }
-    
+
+
         if (areProfilesDone())
+                {
+                    Already_Requested = false;
+                    Left_or_Right(Y_Target);
+                }
+        else
         {
-            Already_Requested = false;
-            Left_or_Right(Y_Target);
+            updateMotorProfiles();
         }
-        
 
         break;
 
     case Finished:
         
+        if (Already_Requested != true)
+        {
         decelerateToStop();
         updateMotorProfiles();
+        Already_Requested = true;
+        }
+
+        
+        if (areProfilesDone())
+                {
+                    Already_Requested = false;
+                    
+                }
+        else
+        {
+            updateMotorProfiles();
+        }
 
         return true;
     }

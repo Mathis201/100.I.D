@@ -101,8 +101,8 @@ unsigned long Last_Time = 0;
 float Past_Error = 0;
 float KD_N = 1;
 float KP_N = .1;
-float KD_B = 1;
-float KP_B = .1;
+float KD_B = .5;
+float KP_B = .05;
  
 float Capteurs_Left;
 float Capteurs_Middle;
@@ -265,11 +265,11 @@ void Deriv_Calc_PID(){
 
 float Motor_Calc(int ton){
 
-    if (ton = white)
+    if (ton == white)
     {
         return (Live_Error * KP_B + Deriv * KD_B);
     }
-    else if (ton = black)
+    else if (ton == black)
     {
         return (Live_Error * KP_N + Deriv * KD_N);
     }
