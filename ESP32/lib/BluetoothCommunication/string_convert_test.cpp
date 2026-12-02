@@ -6,18 +6,16 @@
 void runStringToDataTests() {
     bool err = false;
 
-    // 1. IS_GAME_OVER, IS_NEW_GAME_REQUESTED & IS_BLUETOOTH_CONNECTED (bool)
-    assert(stringToData<bool>("0", SerialMessageID::IS_GAME_OVER, err) == false && !err);
+    // 1. IS_NEW_GAME_REQUESTED & IS_BLUETOOTH_CONNECTED (bool)
     assert(stringToData<bool>("1", SerialMessageID::IS_NEW_GAME_REQUESTED, err) == true && !err);
-    assert(stringToData<bool>("1", SerialMessageID::IS_BLUETOOTH_CONNECTED, err) == true && !err);
+    assert(stringToData<bool>("0", SerialMessageID::IS_BLUETOOTH_CONNECTED, err) == true && !err);
     assert(stringToData<bool>("1", SerialMessageID::IS_RESET_REQUESTED, err) == true && !err);
 
     // Error flag resets to false on success
     err = true;
-    assert(stringToData<bool>("1", SerialMessageID::IS_GAME_OVER, err) == true && !err);
+    assert(stringToData<bool>("1", SerialMessageID::IS_NEW_GAME_REQUESTED, err) == true && !err);
 
     // Invalid bool inputs
-    assert(stringToData<bool>("", SerialMessageID::IS_GAME_OVER, err) == false && err);
     assert(stringToData<bool>("01", SerialMessageID::IS_NEW_GAME_REQUESTED, err) == false && err);
     assert(stringToData<bool>("a", SerialMessageID::IS_BLUETOOTH_CONNECTED, err) == false && err);
     assert(stringToData<bool>("true", SerialMessageID::IS_RESET_REQUESTED, err) == false && err);
@@ -27,9 +25,14 @@ void runStringToDataTests() {
     assert(stringToData<AlgorithmStrength>("1", SerialMessageID::ALGORITHM_STRENGTH, err) == AlgorithmStrength::NORMAL && !err);
     assert(stringToData<AlgorithmStrength>("2", SerialMessageID::ALGORITHM_STRENGTH, err) == AlgorithmStrength::PROF && !err);
 
+    assert(stringToData<GameWinner>("0", SerialMessageID::GAME_WINNER, err) == GameWinner::NONE && !err);
+    assert(stringToData<GameWinner>("1", SerialMessageID::GAME_WINNER, err) == GameWinner::PLAYER && !err);
+    assert(stringToData<GameWinner>("2", SerialMessageID::GAME_WINNER, err) == GameWinner::ROBOT && !err);
+
     // Out of bounds / invalid AlgorithmStrength (including whitespace & trailing junk)
     assert(stringToData<AlgorithmStrength>("-1", SerialMessageID::ALGORITHM_STRENGTH, err) == AlgorithmStrength() && err);
     assert(stringToData<AlgorithmStrength>("3", SerialMessageID::ALGORITHM_STRENGTH, err) == AlgorithmStrength() && err);   // _COUNT
+    assert(stringToData<GameWinner>("3", SerialMessageID::GAME_WINNER, err) == GameWinner() && err);                        // _COUNT
     assert(stringToData<AlgorithmStrength>("256", SerialMessageID::ALGORITHM_STRENGTH, err) == AlgorithmStrength() && err); // uint8_t overflow check
     assert(stringToData<AlgorithmStrength>("999999999999999", SerialMessageID::ALGORITHM_STRENGTH, err) == AlgorithmStrength() && err);
     assert(stringToData<AlgorithmStrength>(" 1", SerialMessageID::ALGORITHM_STRENGTH, err) == AlgorithmStrength() && err);
@@ -129,7 +132,7 @@ void runStringToDataTests() {
     assert(stringToData<ShotResult>("", SerialMessageID::PLAYER_LAST_SHOT_RESULT, err) == ShotResult() && err);
 
     // 6. Type Mismatches & Unknown IDs
-    assert(stringToData<int>("1", SerialMessageID::IS_GAME_OVER, err) == 0 && err);
+    assert(stringToData<int>("1", SerialMessageID::GAME_WINNER, err) == 0 && err);
     assert(stringToData<ShotResult>("0", SerialMessageID::ALGORITHM_STRENGTH, err) == ShotResult() && err);
     assert(stringToData<AlgorithmStrength>("0", SerialMessageID::ROBOT_LAST_SHOT_RESULT, err) == AlgorithmStrength() && err);
     assert(stringToData<int>(validGrid, SerialMessageID::PLAYER_GRID, err) == 0 && err);
@@ -139,9 +142,7 @@ void runStringToDataTests() {
 }
 
 void runDataToStringTests() {
-    // 1. IS_GAME_OVER & IS_NEW_GAME_REQUESTED (bool)
-    assert(dataToString(false, SerialMessageID::IS_GAME_OVER) == "0");
-    assert(dataToString(true, SerialMessageID::IS_GAME_OVER) == "1");
+    // 1. bool
     assert(dataToString(false, SerialMessageID::IS_NEW_GAME_REQUESTED) == "0");
     assert(dataToString(true, SerialMessageID::IS_NEW_GAME_REQUESTED) == "1");
     assert(dataToString(false, SerialMessageID::IS_BLUETOOTH_CONNECTED) == "0");
@@ -153,6 +154,10 @@ void runDataToStringTests() {
     assert(dataToString(AlgorithmStrength::RANDOM, SerialMessageID::ALGORITHM_STRENGTH) == "0");
     assert(dataToString(AlgorithmStrength::NORMAL, SerialMessageID::ALGORITHM_STRENGTH) == "1");
     assert(dataToString(AlgorithmStrength::PROF, SerialMessageID::ALGORITHM_STRENGTH) == "2");
+
+    assert(dataToString(GameWinner::NONE, SerialMessageID::GAME_WINNER) == "0");
+    assert(dataToString(GameWinner::PLAYER, SerialMessageID::GAME_WINNER) == "1");
+    assert(dataToString(GameWinner::ROBOT, SerialMessageID::GAME_WINNER) == "2");
 
     // 3. ROBOT_LAST_SHOT_COORDS & PLAYER_LAST_SHOT_COORDS (String & Coord)
     assert(dataToString(String("A1"), SerialMessageID::PLAYER_LAST_SHOT_COORDS) == "A1");
@@ -189,7 +194,7 @@ void runDataToStringTests() {
     assert(dataToString(ShotResult::MISS, SerialMessageID::PLAYER_LAST_SHOT_RESULT) == "2");
 
     // 6. Type Mismatches & Unknown IDs
-    assert(dataToString(42, SerialMessageID::IS_GAME_OVER) == "");
+    assert(dataToString(42, SerialMessageID::GAME_WINNER) == "");
     assert(dataToString(ShotResult::HIT, SerialMessageID::ALGORITHM_STRENGTH) == "");
     assert(dataToString(AlgorithmStrength::PROF, SerialMessageID::ROBOT_LAST_SHOT_RESULT) == "");
     assert(dataToString(true, static_cast<SerialMessageID>(999)) == "");

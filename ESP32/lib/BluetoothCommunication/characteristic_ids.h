@@ -3,7 +3,7 @@
 
 enum class CharacteristicID {
     ALGORITHM_STRENGTH = static_cast<int>(SerialMessageID::ALGORITHM_STRENGTH),
-    IS_GAME_OVER = static_cast<int>(SerialMessageID::IS_GAME_OVER),
+    GAME_WINNER = static_cast<int>(SerialMessageID::GAME_WINNER),
     IS_NEW_GAME_REQUESTED = static_cast<int>(SerialMessageID::IS_NEW_GAME_REQUESTED),
     ROBOT_LAST_SHOT_COORDS = static_cast<int>(SerialMessageID::ROBOT_LAST_SHOT_COORDS),
     ROBOT_LAST_SHOT_RESULT = static_cast<int>(SerialMessageID::ROBOT_LAST_SHOT_RESULT),

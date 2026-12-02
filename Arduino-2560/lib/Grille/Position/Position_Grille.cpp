@@ -15,11 +15,12 @@ int Y_Target = 0;
 int Sens_robot = X_Axis_Pos;
 int Action = How_much_turn;
 unsigned long Last_time_line_detected = 0;
-float pourcentage_ton_detect = .9;
+float pourcentage_ton_detect = .85;
 int Next_Step = 0;
 bool Already_Requested = false;
-long aR;
-long aL;
+bool Already_Detected = false;
+long Angle_Ini_Right;
+long Angle_Ini_Left;
 
 // -----------------------------------------------------------------------------------------
 
@@ -56,34 +57,56 @@ bool Update_Reach_Position_XY() // Switch case
                 Already_Requested = true;
             }
 
+
             if (areProfilesDone())
             {
                 Already_Requested = false;
                 Action = Next_Step;
             }
+            else
+            {
+                updateMotorProfiles();
+            }
+            
 
         break;
     
     case Follow_line_straight:
 
+                if (Already_Detected == true)
+                {
+                    Capteurs Sensor = Binary_Conversion();
+
+                    if (Sensor.C_Middle <= -pourcentage_ton_detect && ((Sens_robot == X_Axis_Neg) || (Sens_robot == X_Axis_Pos)))
+                    {
+                        Already_Detected = false;
+                    }
+                    else if (Sensor.C_Middle >= pourcentage_ton_detect && ((Sens_robot == Y_Axis_Neg) || (Sens_robot == Y_Axis_Pos)))
+                    {
+                        Already_Detected = false;
+                    }
+                }
+                
+
+
+
                 if (is_horizontal_detected() && (Wich_Line_Follow() == black))
                 {
-                    if (millis()-Last_time_line_detected >= 750)
+                    if (Already_Detected == false)
                     {
                         Action = Horizontal_Detected;
-                        Last_time_line_detected = millis();
+                        Already_Detected = true;
                         break;
-                    }
-                    
-                    
+                    }  
                 }
+                
                 else if (is_vertical_detected() && (Wich_Line_Follow() == white))
                 {
-                    if (millis()-Last_time_line_detected >= 750)
+                    if (Already_Detected == false)
                     {
-                    Action = Vertical_Detected;
-                    Last_time_line_detected = millis();
-                    break;
+                        Action = Vertical_Detected;
+                        Already_Detected = true;
+                        break;
                     }
                 }
 
@@ -104,7 +127,7 @@ bool Update_Reach_Position_XY() // Switch case
             }
             if (Y_NOW == Y_Target)
             {
-                Action = Finished;
+                Action = Position_to_deposit;
                 break;
             }
             
@@ -126,7 +149,7 @@ bool Update_Reach_Position_XY() // Switch case
             
             if (X_NOW == X_Target && Y_NOW == Y_Target)
             {
-                Action = Finished;
+                Action = Position_to_deposit;
                 break;
             }
             
@@ -147,25 +170,22 @@ bool Update_Reach_Position_XY() // Switch case
             if (areProfilesDone() && (Already_Requested != true))
             {
                 requestTurnDegrees(105);
-                aR = ENCODER_Read(RIGHT);
-                aL = ENCODER_Read(LEFT);
-                updateMotorProfiles();
                 Fonc_Orientation(-1);
-                Already_Requested = true;
+                
+                request_turn_redondant();
             }
 
-            if (getAngleSince(aL,aR) >= 0.9*105)
+          
+
+            if (getAngleSince(Angle_Ini_Left,Angle_Ini_Right) >= 0.9*105)
             {
-                Next_Step = Retrouver_ligne;
-
-                if(is_horizontal_detected() || is_vertical_detected())
-                {
-
-                    Action = Follow_line_straight;
-                    Already_Requested = false;
-
-                }
+                In_Get_Angle();
             }
+            else
+            {
+                updateMotorProfiles();
+            }
+            
             
             break;
 
@@ -174,26 +194,21 @@ bool Update_Reach_Position_XY() // Switch case
             if (areProfilesDone() && (Already_Requested != true))
             {
                 requestTurnDegrees(-105);
-                aR = ENCODER_Read(RIGHT);
-                aL = ENCODER_Read(LEFT);
-                updateMotorProfiles();
                 Fonc_Orientation(1);
-                Already_Requested = true;
+
+                request_turn_redondant();
             }
 
-            if (getAngleSince(aL,aR) <= 0.9*-105)
+
+            if (getAngleSince(Angle_Ini_Left,Angle_Ini_Right) <= 0.9*-105)
             {
-
-                Next_Step = Retrouver_ligne;
-
-                if(is_horizontal_detected() || is_vertical_detected())
-                {
-
-                    Action = Follow_line_straight;
-                    Already_Requested = false;
-
-                }
+                In_Get_Angle();
             }
+            else
+            {
+                updateMotorProfiles();
+            }
+            
             
             break;
     case U_Turn:
@@ -201,23 +216,22 @@ bool Update_Reach_Position_XY() // Switch case
             if (areProfilesDone() && (Already_Requested != true))
             {
                 requestTurnDegrees(-200);
-                updateMotorProfiles();
-                aR = ENCODER_Read(RIGHT);
-                aL = ENCODER_Read(LEFT);
                 Fonc_Orientation(2);
-                Already_Requested = true;
-            }
+                
+                request_turn_redondant();
 
-            if (getAngleSince(aL,aR) >= 0.95*200)
+            }
+            
+
+            if (getAngleSince(Angle_Ini_Left,Angle_Ini_Right) <= 0.95*-200)
             {
-                if(is_horizontal_detected() || is_vertical_detected())
-                {
-
-                    Action = Follow_line_straight;
-                    Already_Requested = false;
-
-                }
+                In_Get_Angle();
             }
+            else
+            {
+                updateMotorProfiles();
+            }
+            
             break;
 
     case decelerate_To_0:
@@ -228,24 +242,65 @@ bool Update_Reach_Position_XY() // Switch case
         updateMotorProfiles();
         Already_Requested = true;
         }
-    
+
+
         if (areProfilesDone())
+                {
+                    Already_Requested = false;
+
+                    if (Next_Step == Finished)
+                    {
+                        return true;
+                    }
+                    else
+                    {
+                        Left_or_Right(Y_Target);
+                    }
+                    
+                }
+        else
         {
-            Already_Requested = false;
-            Left_or_Right(Y_Target);
+            updateMotorProfiles();
         }
-        
 
         break;
 
-    case Finished:
+    case Position_to_deposit:
         
-        decelerateToStop();
-        updateMotorProfiles();
+        if (Y_NOW == 0)
+        {
+            Next_Step = TurnRight;
+            Action = advance_5;
+        }
+        else
+        {
+            
+        }
+         
+       
 
-        return true;
+        if (areProfilesDone())
+                {
+                    Already_Requested = false;
+                }
+        else
+        {
+            updateMotorProfiles();
+        }
 
-    default:
+        break;
+
+
+    case Advance_Next_Case:
+        
+        if (is_horizontal_detected() || is_vertical_detected())
+        {
+            Action = decelerate_To_0;
+            Next_Step = Finished;
+        }
+        
+        Follow_line(Wich_Line_Follow());
+
         break;
     }
 }
@@ -256,16 +311,15 @@ bool Update_Reach_Position_XY() // Switch case
 
 bool is_horizontal_detected(){
 
-    Capteurs Valeurs = Binary_Conversion(white);
+    Capteurs Valeurs = Binary_Conversion();
 
     if (Next_Step == Retrouver_ligne && (Sens_robot == X_Axis_Neg || Sens_robot == X_Axis_Pos) && (Valeurs.C_Left < -pourcentage_ton_detect || Valeurs.C_Right < -pourcentage_ton_detect || Valeurs.C_Middle < -pourcentage_ton_detect))
     {
         return true;
     }
     
-    else if ((Valeurs.C_Left < -pourcentage_ton_detect && Valeurs.C_Right < -pourcentage_ton_detect) || (Valeurs.C_Left < -pourcentage_ton_detect && Valeurs.C_Middle < -pourcentage_ton_detect) || (Valeurs.C_Middle < -pourcentage_ton_detect && Valeurs.C_Right < -pourcentage_ton_detect))
+    else if ((Next_Step != Retrouver_ligne) && ((Valeurs.C_Left < -pourcentage_ton_detect && Valeurs.C_Right < -pourcentage_ton_detect) || (Valeurs.C_Left < -pourcentage_ton_detect && Valeurs.C_Middle < -pourcentage_ton_detect) || (Valeurs.C_Middle < -pourcentage_ton_detect && Valeurs.C_Right < -pourcentage_ton_detect)))
     {
-        Action = Horizontal_Detected;
         return true;
     }
     return false;
@@ -276,16 +330,15 @@ bool is_horizontal_detected(){
 
 bool is_vertical_detected(){
 
-    Capteurs Valeurs = Binary_Conversion(black);
+    Capteurs Valeurs = Binary_Conversion();
 
     if (Next_Step == Retrouver_ligne && (Sens_robot == Y_Axis_Neg || Sens_robot == Y_Axis_Pos) && (Valeurs.C_Left > pourcentage_ton_detect || Valeurs.C_Right > pourcentage_ton_detect || Valeurs.C_Middle > pourcentage_ton_detect))
     {
         return true;
     }
 
-    else if (Valeurs.C_Left > pourcentage_ton_detect && Valeurs.C_Right > pourcentage_ton_detect)
+    else if ((Next_Step != Retrouver_ligne) && ((Valeurs.C_Left > pourcentage_ton_detect && Valeurs.C_Right > pourcentage_ton_detect) || (Valeurs.C_Left > pourcentage_ton_detect && Valeurs.C_Middle > pourcentage_ton_detect) || (Valeurs.C_Middle > pourcentage_ton_detect && Valeurs.C_Right > pourcentage_ton_detect)))
     {
-        Action = Vertical_Detected;
         return true;
     }
     return false;
@@ -319,26 +372,32 @@ void Fonc_Orientation(int ajout){
 
 void Left_or_Right(int Target_Y){
 
-    if (Y_NOW<Target_Y)
+    if (Y_NOW == Y_Target)
+    {
+        Action = Position_to_deposit;
+    }
+    
+    else if (Y_NOW<Target_Y)
     {
         if (Sens_robot == X_Axis_Neg)
         {
-            Action = TurnRight;
+            Action = TurnLeft;
         }
         else if (Sens_robot == X_Axis_Pos)
         {
-            Action = TurnLeft;
+            Action = TurnRight;
         }  
     }
+
     else if (Y_NOW>Target_Y)
     {
         if (Sens_robot == X_Axis_Neg)
         {
-            Action = TurnLeft;
+            Action = TurnRight;
         }
         else if (Sens_robot == X_Axis_Pos)
         {
-            Action = TurnRight;
+            Action = TurnLeft;
         }  
     }
 }
@@ -356,6 +415,9 @@ else
     return ton::black;
 }
 }
+
+
+
 
 void fonction_How_much_turn(){
 
@@ -441,7 +503,6 @@ if (X_NOW == X_Target)
                 Tourner_180();
             }
         }
-
 }
 
 
@@ -461,4 +522,62 @@ void Tourner_Gauche(){
 
     Next_Step = TurnLeft;
     Action = advance_5;
+}
+
+
+
+
+void Point_to_Y_Neg(){
+
+if (Sens_robot == Y_Axis_Neg)
+{
+    Action = Advance_Next_Case;
+}
+else if (Sens_robot == X_Axis_Pos)
+{
+    Next_Step = Advance_Next_Case;
+    Action = TurnLeft;
+}
+else if (Sens_robot == Y_Axis_Pos)
+{
+    Next_Step = Advance_Next_Case;
+    Action = U_Turn;
+}
+else if (Sens_robot == X_Axis_Neg)
+{
+    Next_Step = Advance_Next_Case;
+    Action = TurnRight;
+}
+}
+
+
+
+void In_Get_Angle(){
+
+Next_Step = Retrouver_ligne;
+
+if(is_horizontal_detected() || is_vertical_detected())
+{
+
+    if (Next_Step = Advance_Next_Case)
+    {
+        Action = Advance_Next_Case;
+    }
+    else
+    {
+        Action = Follow_line_straight;
+        Already_Requested = false;
+    }
+}
+
+}
+
+
+void request_turn_redondant(){
+
+    Angle_Ini_Right = ENCODER_Read(RIGHT);
+    Angle_Ini_Left = ENCODER_Read(LEFT);
+    updateMotorProfiles();
+    Already_Requested = true;
+
 }

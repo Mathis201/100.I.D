@@ -4,5 +4,5 @@
 
 void setupGameInfoService(BLEServer *pServer,
                           BLECharacteristicManager<AlgorithmStrength> &algorithmStrengthCharacteristic,
-                          BLECharacteristicManager<bool> &isGameOverCharacteristic,
+                          BLECharacteristicManager<GameWinner> &isGameOverCharacteristic,
                           BLECharacteristicManager<bool> &isNewGameRequestedCharacteristic);

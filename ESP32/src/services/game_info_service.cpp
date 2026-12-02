@@ -6,7 +6,7 @@
 
 void setupGameInfoService(BLEServer *pServer,
                           BLECharacteristicManager<AlgorithmStrength> &algorithmStrengthCharacteristic,
-                          BLECharacteristicManager<bool> &isGameOverCharacteristic,
+                          BLECharacteristicManager<GameWinner> &isGameOverCharacteristic,
                           BLECharacteristicManager<bool> &isNewGameRequestedCharacteristic) {
     BLEService *pService = pServer->createService(GameInfoService::UUID);
 
@@ -14,7 +14,7 @@ void setupGameInfoService(BLEServer *pServer,
                                                                                      BLECharacteristic::PROPERTY_READ |
                                                                                          BLECharacteristic::PROPERTY_WRITE));
 
-    isGameOverCharacteristic.setCharacteristic(pService->createCharacteristic(GameInfoService::IsGameOverCharacteristic::UUID,
+    isGameOverCharacteristic.setCharacteristic(pService->createCharacteristic(GameInfoService::GameWinnerCharacteristic::UUID,
                                                                               BLECharacteristic::PROPERTY_READ |
                                                                                   BLECharacteristic::PROPERTY_NOTIFY));
     isGameOverCharacteristic.getRawCharacteristic()->addDescriptor(new BLE2902());

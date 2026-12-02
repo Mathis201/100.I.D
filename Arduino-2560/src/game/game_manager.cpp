@@ -12,6 +12,8 @@ static int playerAttacksGrid[kGridSize][kGridSize] = {};
 static int robotGeneratedGrid[kGridSize][kGridSize] = {};
 static int robotAttacksGrid[kGridSize][kGridSize] = {};
 
+static ShotResult lastPlayerShotResult;
+
 void zeroOutGrid(int grid[kGridSize][kGridSize]) {
     for (int i = 0; i < kGridSize; i++) {
         for (int j = 0; j < kGridSize; j++) {
@@ -23,6 +25,7 @@ void zeroOutGrid(int grid[kGridSize][kGridSize]) {
 void resetGameManager() {
     robotAlgorithmStrength = AlgorithmStrength::NORMAL;
     robotAlgorithmState = EtatOrdi();
+    lastPlayerShotResult = ShotResult::MISS;
 
     zeroOutGrid(playerAttacksGrid);
     zeroOutGrid(robotAttacksGrid);
@@ -52,19 +55,21 @@ ShotResult registerRobotShot(Coord robotShot) {
     ShotResult resultat = evaluer_coup(
         robotShot,
         playerCreatedGrid,
-        robotAttacksGrid
-    );
+        robotAttacksGrid);
 
     mettre_a_jour_stats_ordi(
         robotShot,
         resultat,
         robotAttacksGrid,
-        robotAlgorithmState
-    );
+        robotAlgorithmState);
 
     return resultat;
 }
 
-ShotResult registerPlayerShot(Coord playerShot) {
-    return evaluer_coup(playerShot, robotGeneratedGrid, playerAttacksGrid);
+void registerPlayerShot(Coord playerShot) {
+    lastPlayerShotResult = evaluer_coup(playerShot, robotGeneratedGrid, playerAttacksGrid);
+}
+
+ShotResult getLastPlayerShotResult() {
+    return lastPlayerShotResult;
 }
