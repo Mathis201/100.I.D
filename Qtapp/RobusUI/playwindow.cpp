@@ -79,14 +79,29 @@ void PlayWindow::on_attaquer_clicked()
     }
 }
 
-void onBleValue(const QBluetoothUuid &uuid, const QByteArray &value){
-    static const QBluetoothUuid robotCoords(QString::fromStdString(
-        RobotInfoService::LastShotCoordsCharacteristic::UUID));
-    static const QBluetoothUuid robotResult(QString::fromStdString(
-        RobotInfoService::LastShotResultCharacteristic::UUID));
-    static const QBluetoothUuid playerResult(QString::fromStdString(
-        PlayerInfoService::LastShotResultCharacteristic::UUID));
-    static const QBluetoothUuid gameOver(QString::fromStdString(
-        GameInfoService::IsGameOverCharacteristic::UUID));
-}
+// void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value){
+
+//     static const QBluetoothUuid robotCoords(QString::fromStdString(
+//         RobotInfoService::LastShotCoordsCharacteristic::UUID));
+//     static const QBluetoothUuid robotResult(QString::fromStdString(
+//         RobotInfoService::LastShotResultCharacteristic::UUID));
+//     static const QBluetoothUuid gameOver(QString::fromStdString(
+//         GameInfoService::IsGameOverCharacteristic::UUID));
+
+//     if (uuid == gameOver) {
+//         if (value.at(0)) setState(gameFinished);
+//     }
+//     else if (uuid == robotCoords) {
+//         // Robus shot at us: remember where, then it's our turn
+//         QString s = QString::fromUtf8(value).trimmed();
+//         if (s.size() == 2) {
+//             m_robotRow = s[0].toUpper().unicode() - 'A';
+//             m_robotCol = s[1].digitValue() - 1;
+//         }
+//         if (state != gameFinished) setState(playerTurn);
+//     }
+//     else if (uuid == robotResult) {
+//         // hit/miss of Robus's shot on our board
+//         ui->myBoard->setShot(m_robotRow, m_robotCol, value.at(0) != 0);
+// }
 

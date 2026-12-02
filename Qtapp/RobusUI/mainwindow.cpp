@@ -19,6 +19,8 @@ using namespace std;
                                 RobotInfoService::LastShotCoordsCharacteristic::UUID);
         m_bleHandler->subscribe(GameInfoService::UUID,
                                 GameInfoService::IsGameOverCharacteristic::UUID);
+        m_bleHandler->subscribe(RobotInfoService::UUID,
+                                RobotInfoService::LastShotResultCharacteristic::UUID);
     });
     ui->difAlgo->addItems(algolevels);
     m_PlayWindow = new PlayWindow(m_bleHandler);
@@ -162,8 +164,15 @@ QString MainWindow::convertGrid(int grid[8][8]){
 
 void MainWindow::on_difAlgo_currentIndexChanged(int index)
 {
+    index = static_cast<quint8>(index);
+    QByteArray payload;
+    QDataStream stream(&payload , QIODevice::WriteOnly);
+    stream.setByteOrder(QDataStream::LittleEndian);
+
+    stream << index - 1 ;
+
     if (index != 0){
-        m_bleHandler->writeValue(GameInfoService::UUID, GameInfoService::AlgorithmStrengthCharacteristic::UUID, QString::number(index - 1).toUtf8()); //0 facile, 1 normal, 2 difficile
+        m_bleHandler->writeValue(GameInfoService::UUID, GameInfoService::AlgorithmStrengthCharacteristic::UUID, payload); //0 facile, 1 normal, 2 difficile
         IsModeChosen = true;
     }
     else{
