@@ -16,5 +16,7 @@ void audio_stop();
 
 void audio_volume(uint8_t volume);
 
+void audio_update();
+
 // Retourne le nombre de fichiers vus sur la carte SD (-1 = pas de réponse du module)
 int16_t audio_nb_pistes();

@@ -7,10 +7,13 @@ constexpr int indexPlate = 1; // Servo pour choisir quel pastille rouge ou blanc
 constexpr int kPlateWhiteAngle = 40;
 constexpr int kPlateMiddleAngle = 90;
 constexpr int kPlateRedAngle = 140;
+constexpr int kGateOpen = 10;
+constexpr int kGateClose = 40;
 
 constexpr int kMiddleMovementOffset = 10;
 
 PlatePosition lastPlatePosition;
+GatePosition lastGatePosition;
 
 void initServo() {
     SERVO_Enable(indexDoor);
@@ -46,4 +49,16 @@ void sendPlateToPosition(PlatePosition position) {
     }
 
     lastPlatePosition = position;
+}
+
+void gatePosition(GatePosition state) {
+    if (state == OPEN) {
+        SERVO_SetAngle(indexDoor, kGateOpen);
+
+    } else if (state == CLOSE) {
+        SERVO_SetAngle(indexDoor, kGateClose);
+    }
+
+    lastGatePosition = state;
+
 }

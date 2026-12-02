@@ -31,7 +31,9 @@ bool receivedAlgorithmStrength;
 
 unsigned long targetTime = 0;
 bool timerRunning = false;
+bool gateOpened = false;
 constexpr int dropperMovementDelay = 1500;
+constexpr int puckGateMovementDelay = 1000;
 
 Coord currentPlayerShot;
 ShotResult currentPlayerShotResult;
@@ -46,6 +48,7 @@ void switchRobotState(RobotState newState) {
 void setup() {
     BoardInit();
     srand(analogRead(A0));
+    audio_init(15);
 
 #ifdef ALGO_TEST_MODE
     runBattleshipTests();
@@ -86,7 +89,8 @@ void loop() {
     }
 
     updateSerialManager();
-
+    audio_update();
+    
     switch (currentRobotState) {
     case WAIT_FOR_NEXT_GAME: {
         // wait for next game serial message
@@ -195,24 +199,50 @@ case WAIT_FOR_PLAYER_SHOT: {
     }
 
 case REGISTER_PLAYER_SHOT: {
-    /* TODO:
-        drop pin from dropper,
-        play sound,
-        send shot result,
-        decide if game is over
-        */
+
+    // TODO: decide if game is over
+
     if (timerRunning) {
         if (millis() > targetTime) {
 
-            requestSendMessage(dataToString(currentPlayerShotResult,SerialMessageID::PLAYER_LAST_SHOT_RESULT),SerialMessageID::PLAYER_LAST_SHOT_RESULT);
+            if (!gateOpened) {
+                gatePosition(GatePosition::OPEN);
+                gateOpened = true;
+                targetTime = millis() + puckGateMovementDelay;
 
-            switchRobotState(MANAGE_ROBOT_SHOT);
+                switch (currentPlayerShotResult) {
+
+                    case ShotResult::MISS:
+                        audio_jouer(Rate);
+                        break;
+
+                    case ShotResult::HIT:
+                        audio_jouer(Touche);
+                        break;
+
+                    case ShotResult::SINK:
+                        audio_jouer(Coule);
+                        break;
+
+                    default:
+                        break;
+                }
+
+            } else {
+                gatePosition(GatePosition::CLOSE);
+                gateOpened = false;
+
+                requestSendMessage(dataToString(currentPlayerShotResult, SerialMessageID::PLAYER_LAST_SHOT_RESULT), SerialMessageID::PLAYER_LAST_SHOT_RESULT);
+
+                switchRobotState(MANAGE_ROBOT_SHOT);
+            }
         }
     } else {
         targetTime = millis() + dropperMovementDelay;
         timerRunning = true;
         sendPlateToPosition(MIDDLE);
     }
+
     break;
 }
 
@@ -237,7 +267,7 @@ case REGISTER_PLAYER_SHOT: {
     }
 
     case GAME_OVER: {
-        // TODO: send game over message, play sound?
+        // TODO: send game over message
         // requestSendMessage("1", SerialMessageID::GAME_WINNER);
         break;
     }
