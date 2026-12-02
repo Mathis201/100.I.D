@@ -20,9 +20,12 @@ public:
     explicit PlayWindow(DeviceHandler *ble, QWidget *parent = nullptr);
     ~PlayWindow();
     void loadBoats(const int grid[8][8]);
+    QString playerAttacks = "";
 
 private slots:
     void on_attaquer_clicked();
+
+    void on_playerTurn_clicked();
 
 private:
     Ui::PlayWindow *ui;

@@ -27,6 +27,7 @@ public:
     QStringList algolevels = (QStringList()<<""<<"Facile"<<"Normal"<<"Difficile");
     bool IsModeChosen = false;
     bool apercuClicked = false;
+    int algoIndex = -1;
 
 private slots:
     void checkBoat();
@@ -36,6 +37,8 @@ private slots:
     QString convertGrid(int grid[8][8]);
 
     void on_difAlgo_currentIndexChanged(int index);
+
+    void on_START_clicked();
 
 private:
     Ui::MainWindow *ui;

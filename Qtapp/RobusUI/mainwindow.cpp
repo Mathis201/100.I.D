@@ -18,12 +18,13 @@ using namespace std;
         m_bleHandler->subscribe(RobotInfoService::UUID,
                                 RobotInfoService::LastShotCoordsCharacteristic::UUID);
         m_bleHandler->subscribe(GameInfoService::UUID,
-                                GameInfoService::IsGameOverCharacteristic::UUID);
+                                GameInfoService::GameWinnerCharacteristic::UUID);
         m_bleHandler->subscribe(RobotInfoService::UUID,
                                 RobotInfoService::LastShotResultCharacteristic::UUID);
     });
     ui->difAlgo->addItems(algolevels);
     m_PlayWindow = new PlayWindow(m_bleHandler);
+    ui->START->setEnabled(false);
 
 }
 
@@ -48,10 +49,10 @@ void MainWindow::on_Rotation_clicked()
 }
 
 void MainWindow::checkBoat(){
-    if (!IsModeChosen){
-        ui->Invalide->setText("Choisissez un mode de jeu en premier");
-        return;
-    }
+    // if (!IsModeChosen){
+    //     ui->Invalide->setText("Choisissez un mode de jeu en premier");
+    //     return;
+    // }
 
     QString content = ui->Pos->toPlainText().trimmed();
     static const QRegularExpression coordRegex("^[a-hA-H][1-8]$");
@@ -117,13 +118,8 @@ void MainWindow::on_Suivant_clicked()
     QVector<QPoint> cells = boatCells(0,0,0,0,0);
     ui->myBoard->setPreview(cells, canPlace(cells));
     checkBoat();
-    if (boatNum >= 5){
-        m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::GridCharacteristic::UUID, convertGrid(grid).toUtf8());
-        ui->Invalide->setText("Tous les bateaux sont en place");
-        m_PlayWindow->loadBoats(grid);
-        this->hide();
-        m_PlayWindow->show();
-        return;
+    if (boatNum >= 5 and IsModeChosen == true){
+        ui->START->setEnabled(true);
     }
     if(!apercuClicked){
         ui->Pos->clear();
@@ -164,16 +160,12 @@ QString MainWindow::convertGrid(int grid[8][8]){
 
 void MainWindow::on_difAlgo_currentIndexChanged(int index)
 {
-    index = static_cast<quint8>(index);
-    QByteArray payload;
-    QDataStream stream(&payload , QIODevice::WriteOnly);
-    stream.setByteOrder(QDataStream::LittleEndian);
-
-    stream << index - 1 ;
-
     if (index != 0){
-        m_bleHandler->writeValue(GameInfoService::UUID, GameInfoService::AlgorithmStrengthCharacteristic::UUID, payload); //0 facile, 1 normal, 2 difficile
+        algoIndex = index;
         IsModeChosen = true;
+        if (boatNum >= 5){
+            ui->START->setEnabled(true);
+        }
     }
     else{
         IsModeChosen = false;
@@ -199,4 +191,23 @@ bool MainWindow::canPlace(const QVector<QPoint> &cells) const
     return true;
 }
 
+
+
+void MainWindow::on_START_clicked()
+{
+    algoIndex = static_cast<quint8>(algoIndex);
+    QByteArray payload;
+    QDataStream stream(&payload , QIODevice::WriteOnly);
+    stream.setByteOrder(QDataStream::LittleEndian);
+
+    stream << algoIndex - 1 ;
+    m_bleHandler->writeValue(GameInfoService::UUID, GameInfoService::AlgorithmStrengthCharacteristic::UUID, payload); //0 facile, 1 normal, 2 difficile
+
+    m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::GridCharacteristic::UUID, convertGrid(grid).toUtf8());
+    ui->Invalide->setText("Tous les bateaux sont en place");
+    m_PlayWindow->loadBoats(grid);
+    this->hide();
+    m_PlayWindow->show();
+    return;
+}
 

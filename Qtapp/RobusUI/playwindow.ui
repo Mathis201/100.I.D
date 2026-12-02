@@ -111,6 +111,19 @@
     <string/>
    </property>
   </widget>
+  <widget class="QPushButton" name="playerTurn">
+   <property name="geometry">
+    <rect>
+     <x>20</x>
+     <y>120</y>
+     <width>141</width>
+     <height>21</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>DEBUG playerTurn</string>
+   </property>
+  </widget>
  </widget>
  <customwidgets>
   <customwidget>

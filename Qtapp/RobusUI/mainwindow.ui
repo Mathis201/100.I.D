@@ -95,8 +95,8 @@
    <widget class="BoardWidget" name="myBoard" native="true">
     <property name="geometry">
      <rect>
-      <x>90</x>
-      <y>200</y>
+      <x>80</x>
+      <y>190</y>
       <width>521</width>
       <height>421</height>
      </rect>
@@ -123,6 +123,19 @@
       <width>91</width>
       <height>22</height>
      </rect>
+    </property>
+   </widget>
+   <widget class="QPushButton" name="START">
+    <property name="geometry">
+     <rect>
+      <x>560</x>
+      <y>100</y>
+      <width>211</width>
+      <height>18</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Commencer Partie</string>
     </property>
    </widget>
   </widget>

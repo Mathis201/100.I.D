@@ -47,8 +47,8 @@ void PlayWindow::setState(States s){
         break;
     case robusTurn:
 
-        ui->myBoard->setCell(0, 0, BoardWidget::Hit);
-        ui->myBoard->setCell(0, 7, BoardWidget::Miss);
+        //ui->myBoard->setCell(0, 0, BoardWidget::Hit);
+        //ui->myBoard->setCell(0, 7, BoardWidget::Miss);
 
         ui->attaquer->setEnabled(false);
         ui->attaqueCoords->setEnabled(false);
@@ -69,13 +69,20 @@ void PlayWindow::on_attaquer_clicked()
     QString coords = ui->attaqueCoords->toPlainText().trimmed();
     static const QRegularExpression coordRegex("^[a-hA-H][1-8]$");
 
-    if (coordRegex.match(coords).hasMatch()) {
+    if (!coordRegex.match(coords).hasMatch()) {
+        ui->Invalide->setText("Entrée invalide");
+        return;
+    }
+    else if (playerAttacks.contains(coords, Qt::CaseInsensitive)){
+        ui->Invalide->setText("Coordonnée déjà utilisées");
+        return;
+    }
+    else {
+        ui->attaqueCoords->clear();
+        playerAttacks += coords;
         ui->Invalide->setText("");
         m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::LastShotCoordsCharacteristic::UUID, coords.toUtf8()); //send player attack coords
         setState(robusTurn);
-    }
-    else {
-        ui->Invalide->setText("Entrée invalide");
     }
 }
 
@@ -104,4 +111,10 @@ void PlayWindow::on_attaquer_clicked()
 //         // hit/miss of Robus's shot on our board
 //         ui->myBoard->setShot(m_robotRow, m_robotCol, value.at(0) != 0);
 // }
+
+
+void PlayWindow::on_playerTurn_clicked()
+{
+    setState(playerTurn);
+}
 
