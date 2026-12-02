@@ -33,7 +33,8 @@ unsigned long targetTime = 0;
 bool timerRunning = false;
 constexpr int dropperMovementDelay = 1500;
 
-ShotResult testShotResult;
+Coord currentPlayerShot;
+ShotResult currentPlayerShotResult;
 
 void switchRobotState(RobotState newState) {
     markAllMessagesAsRead();
@@ -63,7 +64,7 @@ void setup() {
     // leave time for ESP32 to boot and start server
     // delay(1000);
 
-    switchRobotState(WAIT_FOR_PLAYER_SHOT);
+    switchRobotState(WAIT_FOR_NEXT_GAME);
 }
 
 void loop() {
@@ -89,142 +90,148 @@ void loop() {
     switch (currentRobotState) {
     case WAIT_FOR_NEXT_GAME: {
         // wait for next game serial message
-        // bool isNewMessage;
-        // String stringRequestGame = getMessage(SerialMessageID::IS_NEW_GAME_REQUESTED, isNewMessage);
-        // if (isNewMessage) {
-        //     bool error;
-        //     auto gameRequested = stringToData<bool>(stringRequestGame, SerialMessageID::IS_NEW_GAME_REQUESTED, error);
-        //     if (!error) {
-        //         Serial.println(String(F("DEBUG received game request: ")) + (int)gameRequested);
+        bool isNewMessage;
+        String stringRequestGame = getMessage(SerialMessageID::IS_NEW_GAME_REQUESTED, isNewMessage);
+        if (isNewMessage) {
+            bool error;
+            auto gameRequested = stringToData<bool>(stringRequestGame, SerialMessageID::IS_NEW_GAME_REQUESTED, error);
+            if (!error) {
+                Serial.println(String(F("DEBUG received game request: ")) + (int)gameRequested);
 
-        //         if (gameRequested) {
-        //             switchRobotState(INITIAL_SETUP);
-        //         }
-        //     }
-        // }
+                if (gameRequested) {
+                    switchRobotState(INITIAL_SETUP);
+                }
+            }
+        }
         break;
     }
 
     case INITIAL_SETUP: {
-        // resetGameManager();
-        // receivedGrid = false;
-        // receivedAlgorithmStrength = false;
-        // requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
-        // requestSendMessage("0", SerialMessageID::GAME_WINNER);
+        resetGameManager();
+        receivedGrid = false;
+        receivedAlgorithmStrength = false;
+        requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
+        requestSendMessage("0", SerialMessageID::GAME_WINNER);
 
-        // markAllMessagesAsRead();
-        // switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
+        markAllMessagesAsRead();
+        switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
         break;
     }
 
     case WAIT_FOR_GRID_AND_ALGORITHM: {
-        // bool isNewMessage;
-        // if (!receivedAlgorithmStrength) {
-        //     String stringAlgorithm = getMessage(SerialMessageID::ALGORITHM_STRENGTH, isNewMessage);
-        //     if (isNewMessage) {
-        //         bool error;
-        //         AlgorithmStrength robotAlgorithmStrength = stringToData<AlgorithmStrength>(stringAlgorithm, SerialMessageID::ALGORITHM_STRENGTH, error);
-        //         if (!error) {
-        //             Serial.println(String(F("DEBUG updated algorithm strength to ")) + (int)robotAlgorithmStrength);
-        //             setRobotAlgorithmStrength(robotAlgorithmStrength);
-        //             receivedAlgorithmStrength = true;
-        //         }
-        //     }
-        // }
+        bool isNewMessage;
+        if (!receivedAlgorithmStrength) {
+            String stringAlgorithm = getMessage(SerialMessageID::ALGORITHM_STRENGTH, isNewMessage);
+            if (isNewMessage) {
+                bool error;
+                AlgorithmStrength robotAlgorithmStrength = stringToData<AlgorithmStrength>(stringAlgorithm, SerialMessageID::ALGORITHM_STRENGTH, error);
+                if (!error) {
+                    Serial.println(String(F("DEBUG updated algorithm strength to ")) + (int)robotAlgorithmStrength);
+                    setRobotAlgorithmStrength(robotAlgorithmStrength);
+                    receivedAlgorithmStrength = true;
+                }
+            }
+        }
 
-        // if (!receivedGrid) {
-        //     String stringGrid = getMessage(SerialMessageID::PLAYER_GRID, isNewMessage);
-        //     if (isNewMessage) {
-        //         bool error;
-        //         auto playerGrid = stringToData<int (*)[kGridSize]>(stringGrid, SerialMessageID::PLAYER_GRID, error);
-        //         if (!error) {
-        //             Serial.println(String(F("DEBUG updated player grid")));
-        //             setPlayerCreatedGrid(playerGrid);
-        //             receivedGrid = true;
-        //         }
-        //     }
-        // }
+        if (!receivedGrid) {
+            String stringGrid = getMessage(SerialMessageID::PLAYER_GRID, isNewMessage);
+            if (isNewMessage) {
+                bool error;
+                auto playerGrid = stringToData<int (*)[kGridSize]>(stringGrid, SerialMessageID::PLAYER_GRID, error);
+                if (!error) {
+                    Serial.println(String(F("DEBUG updated player grid")));
+                    setPlayerCreatedGrid(playerGrid);
+                    receivedGrid = true;
+                }
+            }
+        }
 
-        // if (receivedGrid && receivedAlgorithmStrength) {
-        //     markAllMessagesAsRead();
-        //     switchRobotState(WAIT_FOR_PLAYER_SHOT);
-        // }
+        if (receivedGrid && receivedAlgorithmStrength) {
+            markAllMessagesAsRead();
+            switchRobotState(WAIT_FOR_PLAYER_SHOT);
+        }
 
         break;
     }
 
-    case WAIT_FOR_PLAYER_SHOT: {
-        if (timerRunning) {
-            if (millis() > targetTime) {
-                switchRobotState(RobotState::REGISTER_PLAYER_SHOT);
-            }
-        } else {
-            bool isNewMessage;
-            String stringPlayerShot = getMessage(SerialMessageID::PLAYER_LAST_SHOT_COORDS, isNewMessage);
-            if (isNewMessage) {
-                bool error;
-                auto playerShot = stringToData<Coord>(stringPlayerShot, SerialMessageID::PLAYER_LAST_SHOT_COORDS, error);
-                if (!error) {
-                    // TODO: evaluate player shot, pick up colored pin from dropper
-                    // registerPlayerShot(playerShot);
+case WAIT_FOR_PLAYER_SHOT: {
+    if (timerRunning) {
+        if (millis() > targetTime) {
+            switchRobotState(REGISTER_PLAYER_SHOT);
+        }
+    } else {
+        bool isNewMessage;
 
-                    if (playerShot.y >= 0 && playerShot.y <= 2) {
-                        if (playerShot.y == 0) {
-                            testShotResult = ShotResult::MISS;
-                        } else if (playerShot.y == 1) {
-                            testShotResult = ShotResult::HIT;
-                        } else if (playerShot.y == 2) {
-                            testShotResult = ShotResult::SINK;
-                        }
+        String stringPlayerShot = getMessage(SerialMessageID::PLAYER_LAST_SHOT_COORDS,isNewMessage);
 
-                        if (testShotResult == ShotResult::MISS) {
-                            sendPlateToPosition(PlatePosition::WHITE);
-                        } else {
-                            sendPlateToPosition(PlatePosition::RED);
-                        }
+        if (isNewMessage) {
+            bool error;
 
-                        targetTime = millis() + dropperMovementDelay;
-                        timerRunning = true;
-                    }
+            auto playerShot = stringToData<Coord>(stringPlayerShot,SerialMessageID::PLAYER_LAST_SHOT_COORDS,error);
+
+            if (!error) {
+
+                currentPlayerShot = playerShot;
+                registerPlayerShot(currentPlayerShot);
+                currentPlayerShotResult = getLastPlayerShotResult();
+
+                if (currentPlayerShotResult == ShotResult::MISS) {
+                    sendPlateToPosition(PlatePosition::WHITE);
+                } else {
+                    sendPlateToPosition(PlatePosition::RED);
                 }
+
+                targetTime = millis() + dropperMovementDelay;
+                timerRunning = true;
             }
         }
     }
+    break;
+}
 
     case MOVE_TO_PLAYER_SHOT: {
         // TODO: move from current position to player shot
         break;
     }
 
-    case REGISTER_PLAYER_SHOT: {
-        /* TODO:
+case REGISTER_PLAYER_SHOT: {
+    /* TODO:
         drop pin from dropper,
         play sound,
         send shot result,
         decide if game is over
         */
-        if (timerRunning) {
-            if (millis() > targetTime) {
-                switchRobotState(RobotState::WAIT_FOR_PLAYER_SHOT);
-            }
-        } else {
-            targetTime = millis() + dropperMovementDelay;
-            timerRunning = true;
-            sendPlateToPosition(MIDDLE);
+    if (timerRunning) {
+        if (millis() > targetTime) {
+
+            requestSendMessage(dataToString(currentPlayerShotResult,SerialMessageID::PLAYER_LAST_SHOT_RESULT),SerialMessageID::PLAYER_LAST_SHOT_RESULT);
+
+            switchRobotState(MANAGE_ROBOT_SHOT);
         }
-        break;
+    } else {
+        targetTime = millis() + dropperMovementDelay;
+        timerRunning = true;
+        sendPlateToPosition(MIDDLE);
     }
+    break;
+}
 
     case MANAGE_ROBOT_SHOT: {
+
+        Coord robotShot = getNextRobotShot();
+
+        ShotResult result = registerRobotShot(robotShot);
+
+        requestSendMessage(dataToString(robotShot, SerialMessageID::ROBOT_LAST_SHOT_COORDS), SerialMessageID::ROBOT_LAST_SHOT_COORDS);
+
+        requestSendMessage(dataToString(result, SerialMessageID::ROBOT_LAST_SHOT_RESULT), SerialMessageID::ROBOT_LAST_SHOT_RESULT);
+
+        switchRobotState(WAIT_FOR_PLAYER_SHOT);
+
+        break;
         /* TODO:
-        generate robot shot coords,
-        evaluate shot,
-        send both info to player,
         decide if game is over
         */
-
-        // requestSendMessage("G2", SerialMessageID::ROBOT_LAST_SHOT_COORDS);
-        // requestSendMessage(String(static_cast<int>(ShotResult::SINK)), SerialMessageID::ROBOT_LAST_SHOT_RESULT);
         // requestSendMessage("1", SerialMessageID::IS_NEW_GAME_REQUESTED);
         break;
     }
