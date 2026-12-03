@@ -11,7 +11,7 @@ namespace ServerSettings {
 namespace GameInfoService {
     const std::string UUID = "9e7cab03-cdaf-4966-84fa-92ee0bc7d8c3";
 
-    namespace AlgorithmStrengthCharacteristic {
+    namespace AlgorithmStrengthCharacteristic { //0,1,2
         const std::string UUID = "6b85c9b7-2736-4adc-b87d-bfa97e767329";
     };
 

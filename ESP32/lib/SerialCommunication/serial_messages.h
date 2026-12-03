@@ -1,5 +1,6 @@
 #pragma once
-#include "serial_message_id.h"
+
+#include "../../Shared/Messaging/serial_message_id.h"
 
 // sample serial message: "#3-A4"
 constexpr int messageRepetitionCount = 3;
