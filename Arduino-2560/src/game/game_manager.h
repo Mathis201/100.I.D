@@ -14,3 +14,7 @@ void registerPlayerShot(Coord playerShot);
 ShotResult getLastPlayerShotResult();
 
 Coord getNextRobotShot();
+
+GameWinner getGameWinner();
+
+void debugPrintRobotGrid();
