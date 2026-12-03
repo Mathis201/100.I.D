@@ -131,7 +131,7 @@ void updateGridNavigation() {
             break;
         }
 
-        Follow_line(ton::white);
+        Follow_line(ton::black);
 
         // if not the same line as before and line detected on left and right
         if (!isCrossingLine && isLineDetectedLeft(ton::black) && isLineDetectedRight(ton::black)) {
@@ -184,7 +184,7 @@ void updateGridNavigation() {
         Follow_line(ton::black);
 
         // if not the same line as before and line detected on left and right
-        if (!isCrossingLine && isLineDetectedLeft(ton::white) && isLineDetectedRight(ton::white)) {
+        if (!isCrossingLine && isLineDetectedLeft(ton::black) && isLineDetectedRight(ton::black)) {
             isCrossingLine = true;
             Serial.println("Y++");
             // change position based on orientation
@@ -196,7 +196,7 @@ void updateGridNavigation() {
         }
 
         // count line as passed once both sensors have lost it
-        if (!isLineDetectedLeft(ton::white) && !isLineDetectedRight(ton::white)) {
+        if (!isLineDetectedLeft(ton::black) && !isLineDetectedRight(ton::black)) {
             isCrossingLine = false;
         }
 
