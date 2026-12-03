@@ -137,8 +137,8 @@ void PlayWindow::on_playerTurn_clicked()
 
 void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP){
     if (coordsR and resultR and resultP){
-        //update grid coté app
-        if (robotShotResult == 0){
+
+        if (robotShotResult == 0){ //update grid coté app
             ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Hit);
         }
         else if (robotShotResult == 2){
