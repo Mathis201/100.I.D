@@ -48,13 +48,12 @@ void switchRobotState(RobotState newState) {
 
 void setup() {
     BoardInit();
+    Serial2.begin(9600);
     srand(analogRead(A0));
-    audio_init(15);
 
+    audio_init(15);
     initLineSensor();
     initServo();
-
-    Serial.begin(9600);
     initSerialManager(Serial);
 
     resetGameManager();
@@ -72,16 +71,13 @@ void loop() {
     //     }
     // }
 
-    if (ROBUS_IsBumper(LEFT)) {
-        sendPlateToPosition(PlatePosition::MIDDLE);
-        delay(500);
-        sendPlateToPosition(PlatePosition::WHITE);
-//         while (true) {
-//             Follow_line(black);
-//         }
-        delay(500);
-        sendPlateToPosition(PlatePosition::MIDDLE);
-     }
+    // if (ROBUS_IsBumper(LEFT)) {
+    //     sendPlateToPosition(PlatePosition::MIDDLE);
+    //     delay(500);
+    //     sendPlateToPosition(PlatePosition::WHITE);
+    //     delay(500);
+    //     sendPlateToPosition(PlatePosition::MIDDLE);
+    // }
 
     // if (ROBUS_IsBumper(LEFT)) {
     //     testPuckDrop(RED);
@@ -99,10 +95,11 @@ void loop() {
     audio_update();
     updateMotorInfo(millis());
     updateLineFollower();
+    // getNormalizedLineReading();
 
-    // if (ROBUS_IsBumper(RIGHT) && (currentRobotState != INITIAL_SETUP && currentRobotState != MOVE_TO_PLAYER_SHOT)) {
-    //     switchRobotState(INITIAL_SETUP);
-    // }
+    if (ROBUS_IsBumper(RIGHT) && (currentRobotState != INITIAL_SETUP && currentRobotState != MOVE_TO_PLAYER_SHOT)) {
+        switchRobotState(INITIAL_SETUP);
+    }
 
     switch (currentRobotState) {
     case WAIT_FOR_NEXT_GAME: {
@@ -134,11 +131,11 @@ void loop() {
 
         resetGridPosition(Position{{0, 0}, RobotOrientation::Y_NEGATIVE});
 
-        switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
+        // switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
 
         // for movement tests
-        // requestPinDropPosition(Coord{4, 3});
-        // switchRobotState(MOVE_TO_PLAYER_SHOT);
+        requestPinDropPosition(Coord{2, 1});
+        switchRobotState(MOVE_TO_PLAYER_SHOT);
         break;
     }
 
@@ -213,10 +210,18 @@ void loop() {
     }
 
     case MOVE_TO_PLAYER_SHOT: {
-        Serial.print("Go to position: ");
-        Serial.print(currentPlayerShot.x);
-        Serial.print(", ");
-        Serial.println(currentPlayerShot.y);
+        // Serial.print("Go to position: ");
+        // Serial.print(currentPlayerShot.x);
+        // Serial.print(", ");
+        // Serial.println(currentPlayerShot.y);
+
+        updateGridNavigation();
+
+        if (isAtPinTarget()) {
+            // TODO
+            switchRobotState(GAME_OVER);
+        }
+
         break;
     }
 
@@ -257,7 +262,7 @@ void loop() {
                     GameWinner winner = getGameWinner();
 
                     if (winner != GameWinner::NONE) {
-                        requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER),SerialMessageID::GAME_WINNER);
+                        requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER), SerialMessageID::GAME_WINNER);
 
                         switchRobotState(GAME_OVER);
                     } else {
@@ -287,7 +292,7 @@ void loop() {
         GameWinner winner = getGameWinner();
 
         if (winner != GameWinner::NONE) {
-            requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER),SerialMessageID::GAME_WINNER);
+            requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER), SerialMessageID::GAME_WINNER);
 
             switchRobotState(GAME_OVER);
         } else {
@@ -296,7 +301,6 @@ void loop() {
         break;
     }
         // requestSendMessage("1", SerialMessageID::IS_NEW_GAME_REQUESTED);
-
 
     case GAME_OVER: {
         switchRobotState(WAIT_FOR_NEXT_GAME);

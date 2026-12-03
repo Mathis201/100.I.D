@@ -5,22 +5,23 @@
 #define LINE_SENSOR_MIDDLE_PIN A6
 #define LINE_SENSOR_RIGHT_PIN A5
 
-constexpr static float Blanc_Left = 420;
-constexpr static float Bleu_Left = 570;
-constexpr static float Noir_Left = 860;
+// constexpr static float Blanc_Left = 420;
+constexpr static float Bleu_Left = 50;
+constexpr static float Noir_Left = 400;
 
-constexpr static float Blanc_Middle = 420;
-constexpr static float Bleu_Middle = 610;
-constexpr static float Noir_Middle = 845;
+// constexpr static float Blanc_Middle = 460;
+constexpr static float Bleu_Middle = 100;
+constexpr static float Noir_Middle = 750;
 
-constexpr static float Blanc_Right = 380;
-constexpr static float Bleu_Right = 550;
-constexpr static float Noir_Right = 850;
+// constexpr static float Blanc_Right = 400;
+constexpr static float Bleu_Right = 50;
+constexpr static float Noir_Right = 350;
 
-constexpr static float kBlackDetectedThreshold = 0.8;
-constexpr static float kWhiteDetectedThreshold = -0.75;
+constexpr static float kBlackDetectedThreshold = 0.5;
 
-constexpr static int kSuccessiveValuesNeeded = 5;
+// constexpr static float kWhiteDetectedThreshold = -0.75;
+
+constexpr static int kSuccessiveValuesNeeded = 4;
 
 static ton debouncedTonLeft = ton::none;
 static int lastLeftSeen = ton::none;
@@ -55,23 +56,23 @@ Capteurs Binary_Conversion() {
     int Dif_Middle = V_Middle - Bleu_Middle;
     int Dif_Right = V_Right - Bleu_Right;
 
-    if (V_Left <= Bleu_Left) {
-        Left = constrain((Dif_Left) / (Bleu_Left - Blanc_Left), -1, 1);
-    } else if (V_Left > Bleu_Left) {
-        Left = constrain((Dif_Left) / (Noir_Left - Bleu_Left), -1, 1);
-    }
+    // if (V_Left <= Bleu_Left) {
+    //     Left = constrain((Dif_Left) / (Bleu_Left - Blanc_Left), -1, 1);
+    // } else if (V_Left > Bleu_Left) {
+    Left = constrain((Dif_Left) / (Noir_Left - Bleu_Left), 0, 1);
+    // }
 
-    if (V_Middle <= Bleu_Middle) {
-        Middle = constrain((Dif_Middle) / (Bleu_Middle - Blanc_Middle), -1, 1);
-    } else if (V_Middle > Bleu_Middle) {
-        Middle = constrain((Dif_Middle) / (Noir_Middle - Bleu_Middle), -1, 1);
-    }
+    // if (V_Middle <= Bleu_Middle) {
+    // Middle = constrain((Dif_Middle) / (Bleu_Middle - Blanc_Middle), -1, 1);
+    // } else if (V_Middle > Bleu_Middle) {
+    Middle = constrain((Dif_Middle) / (Noir_Middle - Bleu_Middle), 0, 1);
+    // }
 
-    if (V_Right <= Bleu_Right) {
-        Right = constrain((Dif_Right) / (Bleu_Right - Blanc_Right), -1, 1);
-    } else if (V_Right > Bleu_Right) {
-        Right = constrain((Dif_Right) / (Noir_Right - Bleu_Right), -1, 1);
-    }
+    // if (V_Right <= Bleu_Right) {
+    // Right = constrain((Dif_Right) / (Bleu_Right - Blanc_Right), -1, 1);
+    // } else if (V_Right > Bleu_Right) {
+    Right = constrain((Dif_Right) / (Noir_Right - Bleu_Right), 0, 1);
+    // }
 
     Valeurs.C_Left = Left;
     Valeurs.C_Middle = Middle;
@@ -84,9 +85,9 @@ ton getTonSeen(float percentage) {
     if (percentage >= kBlackDetectedThreshold) {
         return ton::black;
     }
-    if (percentage <= kWhiteDetectedThreshold) {
-        return ton::white;
-    }
+    // if (percentage <= kWhiteDetectedThreshold) {
+    //     return ton::white;
+    // }
 
     return ton::none;
 }

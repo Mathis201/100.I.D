@@ -12,6 +12,7 @@ enum class GridNavigationState {
     TURN_TO_Y,
     MOVE_TO_Y,
     TURN_TO_FINAL,
+    MOVE_TO_FINAL,
     AT_TARGET,
     FINISHED
 };
@@ -26,7 +27,6 @@ static GridNavigationState lastNavigationState;
 static bool justSwitchedState;
 
 static bool isCrossingLine;
-static bool isDecelerating;
 
 static RobotOrientation getNextXOrientation(Coord currentCoords, Coord targetCoords) {
     if (currentCoords.x == targetCoords.x) {
@@ -123,7 +123,8 @@ void updateGridNavigation() {
     }
     case GridNavigationState::MOVE_TO_X: {
         if (justSwitchedState) {
-            isCrossingLine = false;
+            // in case we're on a line after turning, say we're currently crossing a line
+            isCrossingLine = true;
         }
 
         if (currentPosition.coordinates.x == targetPosition.coordinates.x) {
@@ -173,7 +174,7 @@ void updateGridNavigation() {
     }
     case GridNavigationState::MOVE_TO_Y: {
         if (justSwitchedState) {
-            isCrossingLine = false;
+            isCrossingLine = true;
         }
 
         if (currentPosition.coordinates.y == targetPosition.coordinates.y) {
