@@ -16,11 +16,14 @@ using namespace std;
     m_bleHandler->startScan();
     connect(m_bleHandler, &DeviceHandler::ready, this, [this]() {
         m_bleHandler->subscribe(RobotInfoService::UUID,
-                                RobotInfoService::LastShotCoordsCharacteristic::UUID);
+                                RobotInfoService::LastShotCoordsCharacteristic::UUID); //int 0-7,0-7
         m_bleHandler->subscribe(GameInfoService::UUID,
-                                GameInfoService::GameWinnerCharacteristic::UUID);
+                                GameInfoService::GameWinnerCharacteristic::UUID); // GameWinner {NONE,PLAYER,ROBOT}
         m_bleHandler->subscribe(RobotInfoService::UUID,
-                                RobotInfoService::LastShotResultCharacteristic::UUID);
+                                RobotInfoService::LastShotResultCharacteristic::UUID); //ShotResult {HIT,SINK,MISS} du coup robot
+        m_bleHandler->subscribe(PlayerInfoService::UUID,
+                                PlayerInfoService::LastShotResultCharacteristic::UUID); //ShotResult {HIT,SINK,MISS} du coup joueur
+
     });
     ui->difAlgo->addItems(algolevels);
     m_PlayWindow = new PlayWindow(m_bleHandler);
