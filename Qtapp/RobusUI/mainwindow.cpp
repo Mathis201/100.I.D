@@ -123,8 +123,14 @@ void MainWindow::on_Suivant_clicked()
     QVector<QPoint> cells = boatCells(0,0,0,0,0);
     ui->myBoard->setPreview(cells, canPlace(cells));
     checkBoat();
-    if (boatNum >= 5 and IsModeChosen == true){
-        ui->START->setEnabled(true);
+    if (boatNum >= 5){
+        ui->Suivant->setEnabled(false);
+        ui->label_3->setText("Tous les bateaux sont placés");
+        ui->Pos->setEnabled(false);
+        ui->Rotation->setEnabled(false);
+        if (IsModeChosen == true){
+            ui->START->setEnabled(true);
+        }
     }
     if(!apercuClicked){
         ui->Pos->clear();
@@ -170,6 +176,7 @@ void MainWindow::on_difAlgo_currentIndexChanged(int index)
         IsModeChosen = true;
         if (boatNum >= 5){
             ui->START->setEnabled(true);
+
         }
     }
     else{
@@ -220,7 +227,7 @@ void MainWindow::onFinirGameClicked()
 {
     if(!m_gameover)
     {
-        m_gameover = new GameOver();
+        m_gameover = new GameOver(m_bleHandler);
     }
         m_gameover -> show();
         this -> hide();

@@ -1,12 +1,17 @@
 #include "gameover.h"
+#include "DeviceHandler.h"
 #include "ui_gameover.h"
 #include "firstwindow.h"
+#include "../../Shared/Messaging/ble_setup.h"
 
-GameOver::GameOver(QWidget *parent)
-    : QWidget(parent)
-    , ui(new Ui::GameOver)
+
+GameOver::GameOver(DeviceHandler *ble, QWidget *parent)
+    : QWidget(parent), ui(new Ui::GameOver), m_bleHandler(ble)
 {
     ui->setupUi(this);
+    m_bleHandler->readValue(GameInfoService::UUID, GameInfoService::GameWinnerCharacteristic::UUID);
+    connect(m_bleHandler, &DeviceHandler::valueReceived,
+            this, &GameOver::onBleValue);
 }
 
 GameOver::~GameOver()
@@ -23,3 +28,20 @@ void GameOver::on_buttonRecommencer_clicked()
     this -> hide();
 
 }
+
+void GameOver::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value){
+    static const QBluetoothUuid winnerUuid(QString::fromStdString(
+        GameInfoService::GameWinnerCharacteristic::UUID));
+
+    if(static_cast<quint8>(value.at(0)) == 1){ //player
+        ui->winner->setText("VICTOIRE, Félicitation !");
+    }
+    else if(static_cast<quint8>(value.at(0)) == 2){ //robot
+        ui->winner->setText("DÉFAITE, Meilleure chance la prochaine fois !");
+    }
+
+
+
+
+}
+

@@ -11,6 +11,8 @@
 
 
 class DeviceHandler;
+class GameOver;
+class MainWindow;
 
 namespace Ui {
 class PlayWindow;
@@ -32,6 +34,7 @@ public:
     bool IsPlayerShotResultReceived = false;
     int robotShotResult = -1;
     int playerShotResult = -1;
+    int winner = 0;
 
 private slots:
     void on_attaquer_clicked();
@@ -52,7 +55,7 @@ private:
     void areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP);
 
     DeviceHandler *m_bleHandler = nullptr;
-
+    GameOver *m_gameover = nullptr;
     AttackDialog *attackDialog = nullptr;
 };
 
