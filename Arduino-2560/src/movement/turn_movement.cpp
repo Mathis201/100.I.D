@@ -35,16 +35,13 @@ void initTurnMovement(RobotOrientation robotOrientation, RobotOrientation wanted
     if (robotOrientation == wantedOrientation) {
         currentTurnState = TurnMovementState::FINISHED;
         return;
-    }
-
-    if (wantedOrientation == RobotOrientation::X_POSITIVE || wantedOrientation == RobotOrientation::X_NEGATIVE) {
-        targetLineColor = ton::white;
-    } else {
-        targetLineColor = ton::black;
-    }
+    } 
+    
+    targetLineColor = ton::black;
+    
 
     targetAngleDelta = getOrientationDegreeDelta(robotOrientation, wantedOrientation);
-    currentTurnState = TurnMovementState::OFFSET_FORWARD;
+    currentTurnState = TurnMovementState::START_TURN;
     lastTurnState = currentTurnState;
     justSwitchedState = true;
 }
@@ -86,7 +83,7 @@ void updateTurnMovement() {
     case TurnMovementState::FIND_LINE: {
         updateMotorProfiles();
 
-        if (isLineDetectedLeft(targetLineColor) || isLineDetectedMiddle(targetLineColor) || isLineDetectedRight(targetLineColor)) {
+        if (isLineDetectedLeft(targetLineColor) && isLineDetectedMiddle(targetLineColor) && isLineDetectedRight(targetLineColor)) {
             Serial.println("Turn: line detected");
             Serial.println(targetLineColor);
             stopMotors();
