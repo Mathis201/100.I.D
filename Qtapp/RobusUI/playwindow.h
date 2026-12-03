@@ -5,6 +5,7 @@
 #include <QBluetoothDeviceDiscoveryAgent>
 #include <QLowEnergyController>
 #include <QLowEnergyService>
+#include "attackdialog.h"
 
 class DeviceHandler;
 
@@ -21,6 +22,13 @@ public:
     ~PlayWindow();
     void loadBoats(const int grid[8][8]);
     QString playerAttacks = "";
+    int lastRobotCoordsX = -1;
+    int lastRobotCoordsY = -1;
+    bool IsRobotShotResultReceived = false;
+    bool AreRobotShotcoordsReceived = false;
+    bool IsPlayerShotResultReceived = false;
+    int robotShotResult = -1;
+    int playerShotResult = -1;
 
 private slots:
     void on_attaquer_clicked();
@@ -38,8 +46,11 @@ private:
     States state = playerTurn;
     void setState(States s);
     void onBleValue(const QBluetoothUuid &uuid, const QByteArray &value);
+    void areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP);
 
     DeviceHandler *m_bleHandler = nullptr;
+
+    AttackDialog *attackDialog = nullptr;
 };
 
 #endif // PLAYWINDOW_H

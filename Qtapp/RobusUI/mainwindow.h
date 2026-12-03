@@ -4,6 +4,7 @@
 #include "DeviceHandler.h"
 #include "playwindow.h"
 #include <QMainWindow>
+
 using namespace std;
 
 QT_BEGIN_NAMESPACE

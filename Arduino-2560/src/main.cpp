@@ -81,11 +81,16 @@ void loop() {
     //     }
     // }
 
-    // if (ROBUS_IsBumper(LEFT)) {
-    //     while (true) {
-    //         Follow_line(black);
-    //     }
-    // }
+    if (ROBUS_IsBumper(LEFT)) {
+        sendPlateToPosition(PlatePosition::MIDDLE);
+        delay(500);
+        sendPlateToPosition(PlatePosition::WHITE);
+//         while (true) {
+//             Follow_line(black);
+//         }
+        delay(500);
+        sendPlateToPosition(PlatePosition::MIDDLE);
+     }
 
     // if (ROBUS_IsBumper(REAR)) {
     //     runBattleshipTests();
