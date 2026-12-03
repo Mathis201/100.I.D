@@ -4,6 +4,7 @@
 #include <QRegularExpression>
 #include "../../Shared/Messaging/ble_setup.h"
 #include "BoardWidget.h"
+#include "gameover.h"
 
 using namespace std;
 
@@ -12,6 +13,7 @@ using namespace std;
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    connect(ui->FinirGame, &QPushButton::clicked, this, &MainWindow::onFinirGameClicked);
     m_bleHandler = new DeviceHandler(this);
     m_bleHandler->startScan();
     connect(m_bleHandler, &DeviceHandler::ready, this, [this]() {
@@ -213,3 +215,14 @@ void MainWindow::on_START_clicked()
     m_PlayWindow->show();
     return;
 }
+
+void MainWindow::onFinirGameClicked()
+{
+    if(!m_gameover)
+    {
+        m_gameover = new GameOver();
+    }
+        m_gameover -> show();
+        this -> hide();
+}
+

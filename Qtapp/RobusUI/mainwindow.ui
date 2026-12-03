@@ -138,6 +138,19 @@
      <string>Commencer Partie</string>
     </property>
    </widget>
+   <widget class="QPushButton" name="FinirGame">
+    <property name="geometry">
+     <rect>
+      <x>840</x>
+      <y>20</y>
+      <width>100</width>
+      <height>32</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Finir</string>
+    </property>
+   </widget>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
  </widget>

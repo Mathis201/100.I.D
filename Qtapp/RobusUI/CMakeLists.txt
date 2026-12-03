@@ -18,6 +18,7 @@ qt_add_executable(RobusUI
     playwindow.h playwindow.cpp playwindow.ui
     firstwindow.h firstwindow.cpp firstwindow.ui
     attackdialog.h attackdialog.cpp attackdialog.ui
+    gameover.h gameover.cpp gameover.ui
 
 
 )

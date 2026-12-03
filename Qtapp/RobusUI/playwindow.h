@@ -1,3 +1,5 @@
+#pragma once
+
 #ifndef PLAYWINDOW_H
 #define PLAYWINDOW_H
 
@@ -6,6 +8,7 @@
 #include <QLowEnergyController>
 #include <QLowEnergyService>
 #include "attackdialog.h"
+
 
 class DeviceHandler;
 

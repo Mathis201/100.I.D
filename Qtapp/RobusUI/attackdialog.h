@@ -1,3 +1,4 @@
+#pragma once
 #ifndef ATTACKDIALOG_H
 #define ATTACKDIALOG_H
 
