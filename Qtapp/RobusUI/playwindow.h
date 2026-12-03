@@ -5,6 +5,7 @@
 #include <QBluetoothDeviceDiscoveryAgent>
 #include <QLowEnergyController>
 #include <QLowEnergyService>
+#include "attackdialog.h"
 
 class DeviceHandler;
 
@@ -48,6 +49,8 @@ private:
     void areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP);
 
     DeviceHandler *m_bleHandler = nullptr;
+
+    AttackDialog *attackDialog = nullptr;
 };
 
 #endif // PLAYWINDOW_H
