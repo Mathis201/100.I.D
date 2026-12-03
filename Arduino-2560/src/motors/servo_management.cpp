@@ -7,8 +7,8 @@ constexpr int indexPlate = 1; // Servo pour choisir quel pastille rouge ou blanc
 constexpr int kPlateWhiteAngle = 40;
 constexpr int kPlateMiddleAngle = 90;
 constexpr int kPlateRedAngle = 140;
-constexpr int kGateOpen = 10;
-constexpr int kGateClose = 40;
+constexpr int kGateOpen = 115;
+constexpr int kGateClose = 155;
 
 constexpr int kMiddleMovementOffset = 10;
 
@@ -21,14 +21,7 @@ void initServo() {
 
     lastPlatePosition = MIDDLE;
     sendPlateToPosition(MIDDLE);
-}
-
-void openDoor() { // Ouvre la porte pour faire tomber la pastille
-    // SERVO_SetAngle(0,90); // je dois mettre le servo en position zero avant de set un angle
-}
-
-void closeDoor() { // Ferme la porte
-    // SERVO_SetAngle(0,0); // Meme chose doit trouver le set point
+    sendGateToPosition(CLOSE);
 }
 
 void sendPlateToPosition(PlatePosition position) {
@@ -51,7 +44,7 @@ void sendPlateToPosition(PlatePosition position) {
     lastPlatePosition = position;
 }
 
-void gatePosition(GatePosition state) {
+void sendGateToPosition(GatePosition state) {
     if (state == OPEN) {
         SERVO_SetAngle(indexDoor, kGateOpen);
 
@@ -61,4 +54,35 @@ void gatePosition(GatePosition state) {
 
     lastGatePosition = state;
 
+}
+
+void testDropPuckSequence(){ // fonction bloquante a utiliser seulement pour tests
+    while(true){
+        sendPlateToPosition(RED);
+        delay(500);
+        sendPlateToPosition(MIDDLE);
+        delay(1000);
+        sendGateToPosition(OPEN);
+        delay(500);
+        sendGateToPosition(CLOSE);
+        delay(500);
+        sendPlateToPosition(WHITE);
+        delay(500);
+        sendPlateToPosition(MIDDLE);
+        delay(1000);
+        sendGateToPosition(OPEN);
+        delay(500);
+        sendGateToPosition(CLOSE);
+        delay(500);
+    }
+}
+
+void testPuckDrop(PlatePosition position){ // fonction bloquante a utiliser seulement pour tests
+    sendPlateToPosition(position);
+    delay(500);
+    sendPlateToPosition(MIDDLE);
+    delay(1000);
+    sendGateToPosition(OPEN);
+    delay(500);
+    sendGateToPosition(CLOSE);
 }

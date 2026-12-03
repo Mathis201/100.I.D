@@ -33,7 +33,7 @@ void audio_init(uint8_t volume)
 
 void audio_update()
 {
-    if (audioInitializing && millis() - audioStartTime >= 10000)
+    if (audioInitializing && millis() - audioStartTime >= 200)
     {
         audio_volume(initialVolume);
         audioInitializing = false;

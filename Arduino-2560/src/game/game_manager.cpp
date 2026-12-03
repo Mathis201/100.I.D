@@ -2,6 +2,7 @@
 #include "algorithme_battleship.h"
 #include "game_defs.h"
 #include "placer_bateau_aleatoirement.h"
+#include <Arduino.h>
 
 static AlgorithmStrength robotAlgorithmStrength;
 static EtatOrdi robotAlgorithmState;
@@ -11,6 +12,9 @@ static int playerAttacksGrid[kGridSize][kGridSize] = {};
 
 static int robotGeneratedGrid[kGridSize][kGridSize] = {};
 static int robotAttacksGrid[kGridSize][kGridSize] = {};
+
+static int playerShipsSunk = 0;
+static int robotShipsSunk = 0;
 
 static ShotResult lastPlayerShotResult;
 
@@ -26,6 +30,8 @@ void resetGameManager() {
     robotAlgorithmStrength = AlgorithmStrength::NORMAL;
     robotAlgorithmState = EtatOrdi();
     lastPlayerShotResult = ShotResult::MISS;
+    playerShipsSunk = 0;
+    robotShipsSunk = 0;
 
     zeroOutGrid(playerAttacksGrid);
     zeroOutGrid(robotAttacksGrid);
@@ -52,24 +58,49 @@ Coord getNextRobotShot() {
 }
 
 ShotResult registerRobotShot(Coord robotShot) {
-    ShotResult resultat = evaluer_coup(
-        robotShot,
-        playerCreatedGrid,
-        robotAttacksGrid);
+    ShotResult resultat = evaluer_coup(robotShot, playerCreatedGrid,robotAttacksGrid);
 
-    mettre_a_jour_stats_ordi(
-        robotShot,
-        resultat,
-        robotAttacksGrid,
-        robotAlgorithmState);
+    if (resultat == ShotResult::SINK) {
+    robotShipsSunk++;
+}
+
+    mettre_a_jour_stats_ordi(robotShot, resultat, robotAttacksGrid, robotAlgorithmState);
 
     return resultat;
 }
 
 void registerPlayerShot(Coord playerShot) {
     lastPlayerShotResult = evaluer_coup(playerShot, robotGeneratedGrid, playerAttacksGrid);
+
+    if (lastPlayerShotResult == ShotResult::SINK) {
+        playerShipsSunk++;
+    }
 }
 
 ShotResult getLastPlayerShotResult() {
     return lastPlayerShotResult;
+}
+
+GameWinner getGameWinner() {
+    if (playerShipsSunk >= kNumberOfBoats) {
+        return GameWinner::PLAYER;
+    }
+
+    if (robotShipsSunk >= kNumberOfBoats) {
+        return GameWinner::ROBOT;
+    }
+
+    return GameWinner::NONE;
+}
+
+void debugPrintRobotGrid() {
+    Serial.println("Grille du robot:");
+
+    for (int y = 0; y < kGridSize; y++) {
+        for (int x = 0; x < kGridSize; x++) {
+            Serial.print(robotGeneratedGrid[y][x]);
+            Serial.print(" ");
+        }
+        Serial.println();
+    }
 }

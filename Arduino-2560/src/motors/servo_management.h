@@ -13,9 +13,10 @@ enum GatePosition {
 
 void initServo();
 
-void openDoor();
-void closeDoor();
-
 void sendPlateToPosition(PlatePosition position);
 
-void gatePosition(GatePosition state);
+void sendGateToPosition(GatePosition state);
+
+void testPuckDrop(PlatePosition position);
+
+void testDropPuckSequence();

@@ -1,6 +1,4 @@
-// #define ALGO_TEST_MODE
 
-#include "game/battleship_algo_test.h"
 #include "game/game_manager.h"
 #include "game_defs.h"
 #include "grid/grid_navigation.h"
@@ -53,28 +51,21 @@ void setup() {
     srand(analogRead(A0));
     audio_init(15);
 
-#ifdef ALGO_TEST_MODE
-    runBattleshipTests();
-
-    while (true) {
-        delay(1000);
-    }
-#endif
-
-    Serial1.begin(9600);
-
     initLineSensor();
-    initSerialManager(Serial1);
     initServo();
 
-    // leave time for ESP32 to boot and start server
-    // delay(1000);
+    Serial.begin(9600);
+    initSerialManager(Serial);
 
-    switchRobotState(WAIT_FOR_NEXT_GAME);
+    resetGameManager();
+    debugPrintRobotGrid();
+
+    setRobotAlgorithmStrength(AlgorithmStrength::NORMAL);
+
+    switchRobotState(WAIT_FOR_PLAYER_SHOT);
 }
 
 void loop() {
-
     // if (ROBUS_IsBumper(LEFT)) {
     //     while (true) {
     //         Follow_line(white);
@@ -92,18 +83,26 @@ void loop() {
         sendPlateToPosition(PlatePosition::MIDDLE);
      }
 
-    // if (ROBUS_IsBumper(REAR)) {
-    //     runBattleshipTests();
+    // if (ROBUS_IsBumper(LEFT)) {
+    //     testPuckDrop(RED);
     // }
 
-    // updateSerialManager();
+    // if (ROBUS_IsBumper(RIGHT)) {
+    //     testPuckDrop(WHITE);
+    // }
+
+    // if (ROBUS_IsBumper(REAR)) {
+    //     testDropPuckSequence();
+    // }
+
+    updateSerialManager();
     audio_update();
     updateMotorInfo(millis());
     updateLineFollower();
 
-    if (ROBUS_IsBumper(RIGHT) && (currentRobotState != INITIAL_SETUP && currentRobotState != MOVE_TO_PLAYER_SHOT)) {
-        switchRobotState(INITIAL_SETUP);
-    }
+    // if (ROBUS_IsBumper(RIGHT) && (currentRobotState != INITIAL_SETUP && currentRobotState != MOVE_TO_PLAYER_SHOT)) {
+    //     switchRobotState(INITIAL_SETUP);
+    // }
 
     switch (currentRobotState) {
     case WAIT_FOR_NEXT_GAME: {
@@ -128,16 +127,18 @@ void loop() {
         resetGameManager();
         receivedGrid = false;
         receivedAlgorithmStrength = false;
+        gateOpened = false;
+        timerRunning = false;
         requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
         requestSendMessage("0", SerialMessageID::GAME_WINNER);
 
         resetGridPosition(Position{{0, 0}, RobotOrientation::Y_NEGATIVE});
 
-        // switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
+        switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
 
         // for movement tests
-        requestPinDropPosition(Coord{4, 3});
-        switchRobotState(MOVE_TO_PLAYER_SHOT);
+        // requestPinDropPosition(Coord{4, 3});
+        // switchRobotState(MOVE_TO_PLAYER_SHOT);
         break;
     }
 
@@ -179,7 +180,7 @@ void loop() {
     case WAIT_FOR_PLAYER_SHOT: {
         if (timerRunning) {
             if (millis() > targetTime) {
-                switchRobotState(REGISTER_PLAYER_SHOT);
+                switchRobotState(MOVE_TO_PLAYER_SHOT);
             }
         } else {
             bool isNewMessage;
@@ -212,25 +213,20 @@ void loop() {
     }
 
     case MOVE_TO_PLAYER_SHOT: {
-        // TODO: move from current position to player shot
-        updateGridNavigation();
-
-        if (isAtPinTarget()) {
-            // TODO
-            switchRobotState(GAME_OVER);
-        }
+        Serial.print("Go to position: ");
+        Serial.print(currentPlayerShot.x);
+        Serial.print(", ");
+        Serial.println(currentPlayerShot.y);
         break;
     }
 
     case REGISTER_PLAYER_SHOT: {
 
-        // TODO: decide if game is over
-
         if (timerRunning) {
             if (millis() > targetTime) {
 
                 if (!gateOpened) {
-                    gatePosition(GatePosition::OPEN);
+                    sendGateToPosition(GatePosition::OPEN);
                     gateOpened = true;
                     targetTime = millis() + puckGateMovementDelay;
 
@@ -253,12 +249,20 @@ void loop() {
                     }
 
                 } else {
-                    gatePosition(GatePosition::CLOSE);
+                    sendGateToPosition(GatePosition::CLOSE);
                     gateOpened = false;
 
                     requestSendMessage(dataToString(currentPlayerShotResult, SerialMessageID::PLAYER_LAST_SHOT_RESULT), SerialMessageID::PLAYER_LAST_SHOT_RESULT);
 
-                    switchRobotState(MANAGE_ROBOT_SHOT);
+                    GameWinner winner = getGameWinner();
+
+                    if (winner != GameWinner::NONE) {
+                        requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER),SerialMessageID::GAME_WINNER);
+
+                        switchRobotState(GAME_OVER);
+                    } else {
+                        switchRobotState(MANAGE_ROBOT_SHOT);
+                    }
                 }
             }
         } else {
@@ -280,18 +284,23 @@ void loop() {
 
         requestSendMessage(dataToString(result, SerialMessageID::ROBOT_LAST_SHOT_RESULT), SerialMessageID::ROBOT_LAST_SHOT_RESULT);
 
-        switchRobotState(WAIT_FOR_PLAYER_SHOT);
+        GameWinner winner = getGameWinner();
 
-        /* TODO:
-        decide if game is over
-        */
-        // requestSendMessage("1", SerialMessageID::IS_NEW_GAME_REQUESTED);
+        if (winner != GameWinner::NONE) {
+            requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER),SerialMessageID::GAME_WINNER);
+
+            switchRobotState(GAME_OVER);
+        } else {
+            switchRobotState(WAIT_FOR_PLAYER_SHOT);
+        }
         break;
     }
+        // requestSendMessage("1", SerialMessageID::IS_NEW_GAME_REQUESTED);
+
 
     case GAME_OVER: {
-        // TODO: send game over message
-        // requestSendMessage("1", SerialMessageID::GAME_WINNER);
+        switchRobotState(WAIT_FOR_NEXT_GAME);
+        // send {-1, -1} to app after game over
         break;
     }
 
