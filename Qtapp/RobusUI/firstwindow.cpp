@@ -20,6 +20,6 @@ void firstwindow::onPushButtonClicked()
     if (!mainWin){
         mainWin = new MainWindow();
     }
-    mainWin -> showFullScreen();
+    mainWin -> show();
     this -> hide();
 }

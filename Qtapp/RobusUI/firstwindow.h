@@ -1,9 +1,12 @@
+#pragma once
+
 #ifndef FIRSTWINDOW_H
 #define FIRSTWINDOW_H
 
 #include <QWidget>
-#include "mainwindow.h"
-#include "attackdialog.h"
+//#include "mainwindow.h"
+
+class MainWindow;
 
 namespace Ui {
 class firstwindow;

@@ -1,9 +1,14 @@
+#pragma once
+
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
 #include "DeviceHandler.h"
 #include "playwindow.h"
 #include <QMainWindow>
+//#include "gameover.h"
+
+class GameOver;
 
 using namespace std;
 
@@ -41,6 +46,8 @@ private slots:
 
     void on_START_clicked();
 
+    void onFinirGameClicked();
+
 private:
     Ui::MainWindow *ui;
     DeviceHandler *m_bleHandler = nullptr; // Instance du gestionnaire BLE
@@ -48,5 +55,6 @@ private:
     QVector<QPoint> boatCells(int row, int col, int dRow, int dCol, int length) const;
     bool canPlace(const QVector<QPoint> &cells) const;
 
+     GameOver *m_gameover = nullptr;
 };
 #endif // MAINWINDOW_H
