@@ -27,6 +27,19 @@ struct Coord {
     int y;
 };
 
+enum class RobotOrientation {
+    NONE,
+    Y_POSITIVE,
+    X_NEGATIVE,
+    Y_NEGATIVE,
+    X_POSITIVE,
+};
+
+struct Position {
+    Coord coordinates;
+    RobotOrientation orientation;
+};
+
 constexpr int kGridSize = 8;
 inline const char *kValidRows = "ABCDEFGH";
 inline const char *kValidColumns = "12345678";

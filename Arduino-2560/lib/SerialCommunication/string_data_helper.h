@@ -30,7 +30,6 @@ DataType stringToData(const String &stringData, SerialMessageID messageID, bool 
     error = false;
 
     switch (messageID) {
-    case SerialMessageID::GAME_WINNER:
     case SerialMessageID::IS_NEW_GAME_REQUESTED:
     case SerialMessageID::IS_BLUETOOTH_CONNECTED:
     case SerialMessageID::IS_RESET_REQUESTED: {
@@ -52,6 +51,18 @@ DataType stringToData(const String &stringData, SerialMessageID messageID, bool 
                 convertedData >= 0 &&
                 convertedData < static_cast<int>(AlgorithmStrength::_COUNT)) {
                 return static_cast<AlgorithmStrength>(convertedData);
+            }
+        }
+        break;
+    }
+
+    case SerialMessageID::GAME_WINNER: {
+        if constexpr (detail::is_same_v<DataType, GameWinner>) {
+            int convertedData = 0;
+            if (tryParseInt(stringData, convertedData) &&
+                convertedData >= 0 &&
+                convertedData < static_cast<int>(GameWinner::_COUNT)) {
+                return static_cast<GameWinner>(convertedData);
             }
         }
         break;
@@ -138,7 +149,6 @@ DataType stringToData(const String &stringData, SerialMessageID messageID, bool 
 template <typename DataType>
 String dataToString(const DataType &data, SerialMessageID messageID) {
     switch (messageID) {
-    case SerialMessageID::GAME_WINNER:
     case SerialMessageID::IS_NEW_GAME_REQUESTED:
     case SerialMessageID::IS_BLUETOOTH_CONNECTED:
     case SerialMessageID::IS_RESET_REQUESTED:
@@ -148,6 +158,11 @@ String dataToString(const DataType &data, SerialMessageID messageID) {
         break;
     case SerialMessageID::ALGORITHM_STRENGTH:
         if constexpr (detail::is_same_v<DataType, AlgorithmStrength>) {
+            return String(static_cast<int>(data));
+        }
+        break;
+    case SerialMessageID::GAME_WINNER:
+        if constexpr (detail::is_same_v<DataType, GameWinner>) {
             return String(static_cast<int>(data));
         }
         break;

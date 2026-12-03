@@ -1,4 +1,6 @@
 #include "motor_management.h"
+#include "game_defs.h"
+#include "helpers.h"
 #include "trapeze.h"
 #include <LibRobus.h>
 
@@ -101,6 +103,14 @@ void stopMotors() {
     setMotorOutputs(0, 0);
 }
 
+float getLeftMotorPosition() {
+    return currentLeftPosition;
+}
+
+float getRightMotorPosition() {
+    return currentRightPosition;
+}
+
 bool areProfilesDone() {
     return isProfile0Done((millis() - kProfileEndDelay) / 1000.0) &&
            isProfile1Done((millis() - kProfileEndDelay) / 1000.0);
@@ -141,34 +151,19 @@ void requestTurnDegrees(float degrees, float maxSpeed, float accel) {
     initMotorProfiles(currentLeftPosition - distanceMm, currentRightPosition + distanceMm, 0.0, 0.0, maxSpeed, accel);
 }
 
+void requestOrientation(RobotOrientation currentOrientation, RobotOrientation requestedOrientation) {
+    requestTurnDegrees(getOrientationDegreeDelta(currentOrientation, requestedOrientation));
+}
+
 void decelerateToStop() {
     initMotorProfiles(0, 0, 0, 0, kMaxSpeed, kAccel, true);
 }
 
-float getAngleSince(long initialLeftTicks, long initialRightTicks) {
-    float leftMm = (ENCODER_Read(LEFT) - initialLeftTicks) * fTicksToMm;
-    float rightMm = (ENCODER_Read(RIGHT) - initialRightTicks) * fTicksToMm;
+float getAngleSince(long referenceLeftPosition, long referenceRightPosition) {
+    float leftMm = currentLeftPosition - referenceLeftPosition;
+    float rightMm = currentRightPosition - referenceRightPosition;
 
     float angle = (rightMm - leftMm) / kTrackWidthMm * 180 / PI; // angle en degrés
 
     return angle;
-}
-
-float normalizeAngle(float angle) {
-    while (angle > 180.0) {
-        angle -= 360.0;
-    }
-    while (angle < -180.0) {
-        angle += 360.0;
-    }
-
-    return angle;
-}
-
-
-void TurnDegreeWithoutStopping(float degree, float arc){
-
-
-
-
 }

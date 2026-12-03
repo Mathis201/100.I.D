@@ -2,8 +2,7 @@
 #ifndef Position_Grille_H_
 #define Position_Grille_H_
 
-enum Alphabet
-{
+enum Alphabet {
     A,
     B,
     C,
@@ -16,8 +15,7 @@ enum Alphabet
     J
 };
 
-enum Actions
-{
+enum Actions {
     How_much_turn,
     advance_5,
     motor_update,
@@ -35,8 +33,7 @@ enum Actions
     Finished
 };
 
-enum Orientation
-{
+enum Orientation {
     X_Axis_Pos,
     Y_Axis_Pos,
     X_Axis_Neg,
