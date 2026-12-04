@@ -17,7 +17,7 @@ constexpr float kTurnSpeed = 100;
 
 constexpr int kForwardOffset = 20;
 constexpr int kTurnAngleOffset = 10;
-constexpr float kTurnLineCheckThreshold = 0.7;
+constexpr float kTurnLineCheckThreshold = 0.85;
 
 static TurnMovementState currentTurnState;
 static TurnMovementState lastTurnState;

@@ -15,13 +15,13 @@ constexpr static float Noir_Middle = 750;
 
 // constexpr static float Blanc_Right = 400;
 constexpr static float Bleu_Right = 50;
-constexpr static float Noir_Right = 350;
+constexpr static float Noir_Right = 300;
 
 constexpr static float kBlackDetectedThreshold = 0.5;
 
 // constexpr static float kWhiteDetectedThreshold = -0.75;
 
-constexpr static int kSuccessiveValuesNeeded = 4;
+constexpr static int kSuccessiveValuesNeeded = 2;
 
 static ton debouncedTonLeft = ton::none;
 static int lastLeftSeen = ton::none;

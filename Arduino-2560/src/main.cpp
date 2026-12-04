@@ -36,6 +36,8 @@ bool gateOpened = false;
 constexpr int dropperMovementDelay = 1500;
 constexpr int puckGateMovementDelay = 1000;
 
+bool isGoingToOrigin = false;
+
 Coord currentPlayerShot;
 ShotResult currentPlayerShotResult;
 
@@ -218,8 +220,14 @@ void loop() {
         updateGridNavigation();
 
         if (isAtPinTarget()) {
-            // TODO
-            switchRobotState(GAME_OVER);
+
+            if (isGoingToOrigin) {
+                switchRobotState(GAME_OVER);
+            } else {
+                requestPinDropPosition(Coord{0, 0});
+                isGoingToOrigin = true;
+                delay(2000);
+            }
         }
 
         break;
