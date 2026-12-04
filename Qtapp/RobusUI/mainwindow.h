@@ -55,6 +55,6 @@ private:
     QVector<QPoint> boatCells(int row, int col, int dRow, int dCol, int length) const;
     bool canPlace(const QVector<QPoint> &cells) const;
 
-     GameOver *m_gameover = nullptr;
+    GameOver *m_gameover = nullptr;
 };
 #endif // MAINWINDOW_H

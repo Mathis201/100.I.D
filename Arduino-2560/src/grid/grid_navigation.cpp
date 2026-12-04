@@ -12,9 +12,12 @@ enum class GridNavigationState {
     TURN_TO_Y,
     MOVE_TO_Y,
     TURN_TO_FINAL,
+    MOVE_TO_FINAL,
     AT_TARGET,
     FINISHED
 };
+
+constexpr int kSkipLineReadingDelay = 500;
 
 static Position currentPosition;
 static GridNavigationState currentNavigationState;
@@ -26,7 +29,8 @@ static GridNavigationState lastNavigationState;
 static bool justSwitchedState;
 
 static bool isCrossingLine;
-static bool isDecelerating;
+
+static unsigned long moveStartTime = 0;
 
 static RobotOrientation getNextXOrientation(Coord currentCoords, Coord targetCoords) {
     if (currentCoords.x == targetCoords.x) {
@@ -123,7 +127,9 @@ void updateGridNavigation() {
     }
     case GridNavigationState::MOVE_TO_X: {
         if (justSwitchedState) {
-            isCrossingLine = false;
+            // in case we're on a line after turning, say we're currently crossing a line
+            isCrossingLine = true;
+            moveStartTime = millis();
         }
 
         if (currentPosition.coordinates.x == targetPosition.coordinates.x) {
@@ -134,7 +140,10 @@ void updateGridNavigation() {
         Follow_line(ton::black);
 
         // if not the same line as before and line detected on left and right
-        if (!isCrossingLine && isLineDetectedLeft(ton::black) && isLineDetectedRight(ton::black)) {
+        if (!isCrossingLine &&
+            isLineDetectedLeft(ton::black) &&
+            isLineDetectedRight(ton::black) &&
+            millis() >= (moveStartTime + kSkipLineReadingDelay)) {
             isCrossingLine = true;
             Serial.println("X++");
             // change position based on orientation
@@ -173,7 +182,8 @@ void updateGridNavigation() {
     }
     case GridNavigationState::MOVE_TO_Y: {
         if (justSwitchedState) {
-            isCrossingLine = false;
+            isCrossingLine = true;
+            moveStartTime = millis();
         }
 
         if (currentPosition.coordinates.y == targetPosition.coordinates.y) {
@@ -184,7 +194,10 @@ void updateGridNavigation() {
         Follow_line(ton::black);
 
         // if not the same line as before and line detected on left and right
-        if (!isCrossingLine && isLineDetectedLeft(ton::black) && isLineDetectedRight(ton::black)) {
+        if (!isCrossingLine &&
+            isLineDetectedLeft(ton::black) &&
+            isLineDetectedRight(ton::black) &&
+            millis() >= (moveStartTime + kSkipLineReadingDelay)) {
             isCrossingLine = true;
             Serial.println("Y++");
             // change position based on orientation

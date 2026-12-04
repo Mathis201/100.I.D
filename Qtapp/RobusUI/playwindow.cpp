@@ -1,6 +1,6 @@
 #include "playwindow.h"
+#include "gameover.h"
 #include "ui_playwindow.h"
-#include "mainwindow.h"
 #include "BoardWidget.h"
 #include <qregularexpression.h>
 #include "DeviceHandler.h"
@@ -48,16 +48,19 @@ void PlayWindow::setState(States s){
         ui->turnIndicator->setText("À votre tour");
         break;
     case robusTurn:
-
-        //ui->myBoard->setCell(0, 0, BoardWidget::Hit);
-        //ui->myBoard->setCell(0, 7, BoardWidget::Miss);
-
         ui->attaquer->setEnabled(false);
         ui->attaqueCoords->setEnabled(false);
         ui->turnIndicator->setText("Tour du robot, attendez le résulat");
         qDebug() << "state robusTurn";
         break;
     case gameFinished:
+        if(!m_gameover)
+        {
+            m_gameover = new GameOver(m_bleHandler);
+        }
+        m_gameover->show();
+        this -> hide();
+
         break;
     }
 }
@@ -99,8 +102,9 @@ void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value)
     static const QBluetoothUuid playerResult(QString::fromStdString(
         PlayerInfoService::LastShotResultCharacteristic::UUID));
 
-    if (uuid == gameOver) {
-        if (value.at(0)) setState(gameFinished);
+    if (uuid == gameOver) { //player == 1, robot == 2
+
+        setState(gameFinished);
         //Ajouter qui gagne;
         //Faire dequoi ici pour la gestion des pages
     }
@@ -114,12 +118,6 @@ void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value)
     }
     else if (uuid == robotResult) {
         robotShotResult = static_cast<quint8>(value.at(0));
-        // if (result == 0){
-        //     ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Hit);
-        // }
-        // else if(result == 2){
-        //     ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Miss);
-        // }
         IsRobotShotResultReceived = true;
     }
     else if (uuid == playerResult){
