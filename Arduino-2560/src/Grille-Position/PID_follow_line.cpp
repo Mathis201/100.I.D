@@ -83,7 +83,7 @@ float Motor_Calc(int ton) {
 
 void follow_line_calc(int ton) {
 
-    if (Capteurs_Left < -.8 && Capteurs_Right < -.8) {
+    if (Capteurs_Left > .8 && Capteurs_Right > .8) {
         MOTOR_SetSpeed(RIGHT, base_speed);
         MOTOR_SetSpeed(LEFT, base_speed);
     }
