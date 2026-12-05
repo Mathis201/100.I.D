@@ -137,7 +137,7 @@ void updateGridNavigation() {
             break;
         }
 
-        Follow_line(Avance);
+        Follow_line();
 
         // if not the same line as before and line detected on left and right
         if (!isCrossingLine &&
@@ -191,7 +191,7 @@ void updateGridNavigation() {
             break;
         }
 
-        Follow_line(Avance);
+        Follow_line();
 
         // if not the same line as before and line detected on left and right
         if (!isCrossingLine &&

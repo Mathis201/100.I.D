@@ -67,11 +67,16 @@ void setup() {
 }
 
 void loop() {
-    // if (ROBUS_IsBumper(LEFT)) {
-    //     while (true) {
-    //         Follow_line(white);
-    //     }
-    // }
+//     if (ROBUS_IsBumper(LEFT)) {
+//         while (true) {
+//             Follow_line();
+//         }
+//     }
+//     if (ROBUS_IsBumper(RIGHT)) {
+//         while (true) {
+//             Follow_line();
+//         }
+//     }
 
     // if (ROBUS_IsBumper(LEFT)) {
     //     sendPlateToPosition(PlatePosition::MIDDLE);
