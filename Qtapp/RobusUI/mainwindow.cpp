@@ -205,7 +205,7 @@ void MainWindow::on_START_clicked()
     ui->Invalide->setText("Tous les bateaux sont en place");
     m_PlayWindow->loadBoats(grid);
     this->hide();
-    m_PlayWindow->show();
+    m_PlayWindow->showMaximized();
     return;
 }
 
@@ -215,7 +215,7 @@ void MainWindow::onFinirGameClicked()
     {
         //m_gameover = new GameOver(m_bleHandler);
     }
-        m_gameover -> showFullScreen();
+        m_gameover -> showMaximized();
         this -> hide();
 }
 

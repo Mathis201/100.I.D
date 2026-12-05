@@ -39,7 +39,7 @@ void firstwindow::onPushButtonClicked()
         mainWin = new MainWindow(m_bleHandler);
     }
 
-    mainWin -> showFullScreen();
+    mainWin -> showMaximized();
     this -> hide();
 
 }

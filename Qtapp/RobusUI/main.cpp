@@ -7,7 +7,7 @@ int main(int argc, char *argv[])
     QApplication a(argc, argv);
 
     firstwindow firstWin;
-    firstWin.show();
+    firstWin.showMaximized();
 
     return a.exec();
 }
