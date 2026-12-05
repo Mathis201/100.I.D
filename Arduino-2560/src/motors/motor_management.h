@@ -19,4 +19,4 @@ void requestOrientation(RobotOrientation currentOrientation, RobotOrientation re
 
 void decelerateToStop();
 
-float getAngleSince(long referenceLeftPosition, long referenceRightPosition);
+float getAngleSince(float referenceLeftPosition, float referenceRightPosition);

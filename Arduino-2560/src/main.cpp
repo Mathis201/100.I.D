@@ -38,7 +38,7 @@ constexpr int puckGateMovementDelay = 1000;
 
 bool isGoingToOrigin = false;
 
-Coord currentPlayerShot;
+GridCoord currentPlayerShot;
 ShotResult currentPlayerShotResult;
 
 void switchRobotState(RobotState newState) {
@@ -136,7 +136,7 @@ void loop() {
         // switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
 
         // for movement tests
-        requestPinDropPosition(Coord{2, 1});
+        requestPinDropPosition(GridCoord{2, 2});
         switchRobotState(MOVE_TO_PLAYER_SHOT);
         break;
     }
@@ -189,7 +189,7 @@ void loop() {
             if (isNewMessage) {
                 bool error;
 
-                auto playerShot = stringToData<Coord>(stringPlayerShot, SerialMessageID::PLAYER_LAST_SHOT_COORDS, error);
+                auto playerShot = stringToData<GridCoord>(stringPlayerShot, SerialMessageID::PLAYER_LAST_SHOT_COORDS, error);
 
                 if (!error) {
 
@@ -224,7 +224,7 @@ void loop() {
             if (isGoingToOrigin) {
                 switchRobotState(GAME_OVER);
             } else {
-                requestPinDropPosition(Coord{0, 0});
+                requestPinDropPosition(GridCoord{0, 0});
                 isGoingToOrigin = true;
                 delay(2000);
             }
@@ -289,7 +289,7 @@ void loop() {
 
     case MANAGE_ROBOT_SHOT: {
 
-        Coord robotShot = getNextRobotShot();
+        GridCoord robotShot = getNextRobotShot();
 
         ShotResult result = registerRobotShot(robotShot);
 
