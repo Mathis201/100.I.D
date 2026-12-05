@@ -6,7 +6,7 @@
 const int NB_BATEAUX = 5;
 
 struct Move {
-    Coord coord;
+    GridCoord coord;
 };
 
 struct EtatOrdi {
@@ -18,16 +18,16 @@ struct EtatOrdi {
 };
 
 void initialiser_ordi(EtatOrdi &etat);
-bool coord_valide(Coord coup);
+bool coord_valide(GridCoord coup);
 bool case_inconnue(int x, int y,
                    const int grille_vue[kGridSize][kGridSize]);
-Coord coup_aleatoire(const int grille_vue[kGridSize][kGridSize]);
-bool choisir_orientation(Coord &coup,
+GridCoord coup_aleatoire(const int grille_vue[kGridSize][kGridSize]);
+bool choisir_orientation(GridCoord &coup,
                          const int grille_vue[kGridSize][kGridSize],
                          int actif_code);
 
 // choisit le tir en fonction du mode de jeu, seulement le mode triche utilise la grille reelle
-Coord effectuer_prochain_coup(
+GridCoord effectuer_prochain_coup(
     const int grille_vue[kGridSize][kGridSize],
     const int grille_bateaux_adversaire[kGridSize][kGridSize],
     EtatOrdi &etat,
@@ -35,12 +35,12 @@ Coord effectuer_prochain_coup(
 
 // evalue et retourne le resulat d'un tir avec la grille reelle
 ShotResult evaluer_coup(
-    Coord coup,
+    GridCoord coup,
     const int grille_cible[kGridSize][kGridSize],
     int grille_vue_tireur[kGridSize][kGridSize]);
 
 void mettre_a_jour_stats_ordi(
-    Coord coup, ShotResult resultat,
+    GridCoord coup, ShotResult resultat,
     const int grille_vue_ordi[kGridSize][kGridSize],
     EtatOrdi &etat);
 

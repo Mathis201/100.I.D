@@ -2,14 +2,12 @@
 #include "firstwindow.h"
 #include <QApplication>
 
-int main(int argc, char *argv[])
-{   
+int main(int argc, char *argv[])  
+{
     QApplication a(argc, argv);
 
     firstwindow firstWin;
-    firstWin.show();
+    firstWin.showMaximized();
 
-    //MainWindow w;
-    //w.show();
     return a.exec();
 }

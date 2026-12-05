@@ -7,8 +7,7 @@
 #include "sensors/line_follower.h"
 #include "serial_manager.h"
 #include "string_data_helper.h"
-#include <Grille-Position/PID_follow_line.h>
-#include <Grille-Position/Position_Grille.h>
+#include "tests/grid_nav_tests.h"
 #include <LibRobus.h>
 #include <MINI_MP3/audio.h>
 
@@ -33,12 +32,13 @@ bool receivedAlgorithmStrength;
 unsigned long targetTime = 0;
 bool timerRunning = false;
 bool gateOpened = false;
+bool pinLoaded = false;
 constexpr int dropperMovementDelay = 1500;
 constexpr int puckGateMovementDelay = 1000;
 
 bool isGoingToOrigin = false;
 
-Coord currentPlayerShot;
+GridCoord currentPlayerShot;
 ShotResult currentPlayerShotResult;
 
 void switchRobotState(RobotState newState) {
@@ -56,14 +56,9 @@ void setup() {
     audio_init(15);
     initLineSensor();
     initServo();
-    initSerialManager(Serial);
+    initSerialManager(Serial2);
 
-    resetGameManager();
-    debugPrintRobotGrid();
-
-    setRobotAlgorithmStrength(AlgorithmStrength::NORMAL);
-
-    switchRobotState(WAIT_FOR_PLAYER_SHOT);
+    switchRobotState(WAIT_FOR_NEXT_GAME);
 }
 
 void loop() {
@@ -104,9 +99,9 @@ void loop() {
     updateLineFollower();
     // getNormalizedLineReading();
 
-    if (ROBUS_IsBumper(RIGHT) && (currentRobotState != INITIAL_SETUP && currentRobotState != MOVE_TO_PLAYER_SHOT)) {
-        switchRobotState(INITIAL_SETUP);
-    }
+    // if (ROBUS_IsBumper(RIGHT) && (currentRobotState != INITIAL_SETUP && currentRobotState != MOVE_TO_PLAYER_SHOT)) {
+    //     switchRobotState(INITIAL_SETUP);
+    // }
 
     switch (currentRobotState) {
     case WAIT_FOR_NEXT_GAME: {
@@ -132,17 +127,18 @@ void loop() {
         receivedGrid = false;
         receivedAlgorithmStrength = false;
         gateOpened = false;
+        pinLoaded = false;
         timerRunning = false;
         requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
         requestSendMessage("0", SerialMessageID::GAME_WINNER);
 
-        resetGridPosition(Position{{0, 0}, RobotOrientation::Y_NEGATIVE});
+        resetGridPosition(Position{{8, 7}, RobotOrientation::Y_NEGATIVE});
 
-        // switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
+        switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
 
         // for movement tests
-        requestPinDropPosition(Coord{2, 1});
-        switchRobotState(MOVE_TO_PLAYER_SHOT);
+        // requestPinDropPosition(GridCoord{2, 2});
+        // switchRobotState(WAIT_FOR_PLAYER_SHOT);
         break;
     }
 
@@ -182,6 +178,12 @@ void loop() {
     }
 
     case WAIT_FOR_PLAYER_SHOT: {
+
+        if (!isGridMovementFinished()) {
+            updateGridNavigation();
+            break;
+        }
+
         if (timerRunning) {
             if (millis() > targetTime) {
                 switchRobotState(MOVE_TO_PLAYER_SHOT);
@@ -194,11 +196,12 @@ void loop() {
             if (isNewMessage) {
                 bool error;
 
-                auto playerShot = stringToData<Coord>(stringPlayerShot, SerialMessageID::PLAYER_LAST_SHOT_COORDS, error);
+                auto playerShot = stringToData<GridCoord>(stringPlayerShot, SerialMessageID::PLAYER_LAST_SHOT_COORDS, error);
 
                 if (!error) {
 
                     currentPlayerShot = playerShot;
+
                     registerPlayerShot(currentPlayerShot);
                     currentPlayerShotResult = getLastPlayerShotResult();
 
@@ -208,7 +211,12 @@ void loop() {
                         sendPlateToPosition(PlatePosition::RED);
                     }
 
+                    requestPinDropPosition(currentPlayerShot);
+
+                    pinLoaded = false;
                     targetTime = millis() + dropperMovementDelay;
+
+                    switchRobotState(MOVE_TO_PLAYER_SHOT);
                     timerRunning = true;
                 }
             }
@@ -217,23 +225,24 @@ void loop() {
     }
 
     case MOVE_TO_PLAYER_SHOT: {
-        // Serial.print("Go to position: ");
-        // Serial.print(currentPlayerShot.x);
-        // Serial.print(", ");
-        // Serial.println(currentPlayerShot.y);
-
         updateGridNavigation();
 
-        if (isAtPinTarget()) {
-
-            if (isGoingToOrigin) {
-                switchRobotState(GAME_OVER);
-            } else {
-                requestPinDropPosition(Coord{0, 0});
-                isGoingToOrigin = true;
-                delay(2000);
-            }
+        if (timerRunning && millis() >= targetTime) {
+            sendPlateToPosition(PlatePosition::MIDDLE);
+            timerRunning = false;
         }
+
+        if (!pinLoaded && millis() >= targetTime) {
+            pinLoaded = true;
+        }
+
+        if (isGridMovementFinished() && pinLoaded) {
+
+            switchRobotState(REGISTER_PLAYER_SHOT);
+
+                targetTime = millis() + puckGateMovementDelay;
+                timerRunning = true;
+            }
 
         break;
     }
@@ -241,7 +250,7 @@ void loop() {
     case REGISTER_PLAYER_SHOT: {
 
         if (timerRunning) {
-            if (millis() > targetTime) {
+            if (millis() >= targetTime) {
 
                 if (!gateOpened) {
                     sendGateToPosition(GatePosition::OPEN);
@@ -249,7 +258,6 @@ void loop() {
                     targetTime = millis() + puckGateMovementDelay;
 
                     switch (currentPlayerShotResult) {
-
                     case ShotResult::MISS:
                         audio_jouer(Rate);
                         break;
@@ -265,8 +273,9 @@ void loop() {
                     default:
                         break;
                     }
+                }
 
-                } else {
+                else {
                     sendGateToPosition(GatePosition::CLOSE);
                     gateOpened = false;
 
@@ -276,17 +285,12 @@ void loop() {
 
                     if (winner != GameWinner::NONE) {
                         requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER), SerialMessageID::GAME_WINNER);
-
                         switchRobotState(GAME_OVER);
                     } else {
                         switchRobotState(MANAGE_ROBOT_SHOT);
                     }
                 }
             }
-        } else {
-            targetTime = millis() + dropperMovementDelay;
-            timerRunning = true;
-            sendPlateToPosition(MIDDLE);
         }
 
         break;
@@ -294,7 +298,7 @@ void loop() {
 
     case MANAGE_ROBOT_SHOT: {
 
-        Coord robotShot = getNextRobotShot();
+        GridCoord robotShot = getNextRobotShot();
 
         ShotResult result = registerRobotShot(robotShot);
 
@@ -309,6 +313,8 @@ void loop() {
 
             switchRobotState(GAME_OVER);
         } else {
+            requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER), SerialMessageID::GAME_WINNER);
+            requestLeaveGrid();
             switchRobotState(WAIT_FOR_PLAYER_SHOT);
         }
         break;

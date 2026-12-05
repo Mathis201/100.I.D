@@ -1,38 +1,30 @@
 #include "grid_navigation.h"
 #include "Arduino.h"
-#include "Grille-Position/PID_follow_line.h"
 #include "game_defs.h"
 #include "motors/motor_management.h"
+#include "movement/line_movement.h"
 #include "movement/turn_movement.h"
-#include "sensors/line_follower.h"
 
 enum class GridNavigationState {
-    TURN_TO_X,
-    MOVE_TO_X,
     TURN_TO_Y,
     MOVE_TO_Y,
-    TURN_TO_FINAL,
-    MOVE_TO_FINAL,
+    TURN_TO_X,
+    MOVE_TO_X,
+    // TURN_TO_FINAL,
     AT_TARGET,
     FINISHED
 };
 
-constexpr int kSkipLineReadingDelay = 500;
-
 static Position currentPosition;
 static GridNavigationState currentNavigationState;
-static Position targetPosition;
 
-static RobotOrientation desiredTurnMovementOrientation;
+static GridCoord currentTargetCoords;
+static GridCoord finalTargetCoords;
 
 static GridNavigationState lastNavigationState;
 static bool justSwitchedState;
 
-static bool isCrossingLine;
-
-static unsigned long moveStartTime = 0;
-
-static RobotOrientation getNextXOrientation(Coord currentCoords, Coord targetCoords) {
+static RobotOrientation getNextXOrientation(GridCoord currentCoords, GridCoord targetCoords) {
     if (currentCoords.x == targetCoords.x) {
         return RobotOrientation::NONE;
     }
@@ -42,7 +34,7 @@ static RobotOrientation getNextXOrientation(Coord currentCoords, Coord targetCoo
     return RobotOrientation::X_NEGATIVE;
 }
 
-static RobotOrientation getNextYOrientation(Coord currentCoords, Coord targetCoords) {
+static RobotOrientation getNextYOrientation(GridCoord currentCoords, GridCoord targetCoords) {
     if (currentCoords.y == targetCoords.y) {
         return RobotOrientation::NONE;
     }
@@ -52,188 +44,193 @@ static RobotOrientation getNextYOrientation(Coord currentCoords, Coord targetCoo
     return RobotOrientation::Y_NEGATIVE;
 }
 
-void resetGridPosition(Position newPosition) {
-    currentPosition = newPosition;
+static GridCoord getPinDropCoord(GridCoord pinCoord, int startX) {
+    // if leftmost, offset by two to the right
+    if (startX == -1) {
+        return GridCoord{pinCoord.x + 2, pinCoord.y};
+        // if rightmost, offset by two to the left
+    } else if (startX == kGridSize) {
+        return GridCoord{pinCoord.x - 2, pinCoord.y};
+    }
+
+    return GridCoord{-1, 0};
 }
 
-void requestPinDropPosition(Coord pinCoords) {
-    Position newTarget;
-    // if not first row, go one row back and face negative y so player can see dropped pin
-    // if (pinCoords.y > 0) {
-    //     newTarget.coordinates.x = pinCoords.x;
-    //     newTarget.coordinates.y = pinCoords.y - 1;
-    //     newTarget.orientation = RobotOrientation::Y_NEGATIVE;
+void switchNavigationState(GridNavigationState newState) {
+    Serial.print("Switched grid navigation state to ");
+    Serial.println((int)newState);
+    currentNavigationState = newState;
+}
 
-    // } else if (pinCoords.y == 0) { // if first row, can't go further, have to go the sides
-    //     newTarget.coordinates.y = 0;
-    //     // if leftmost square wanted, go to right of square and face positive x to drop
-    //     if (pinCoords.x == 0) {
-    //         newTarget.coordinates.x = pinCoords.x + 1;
-    //         newTarget.orientation = RobotOrientation::X_POSITIVE;
-    //     } else if (pinCoords.x == kGridSize - 1) { // if rightmost square wanted, go to left of square and face negative x to drop
-    //         newTarget.coordinates.x = pinCoords.x - 1;
-    //         newTarget.orientation = RobotOrientation::X_NEGATIVE;
-    //     } else { // if one of the middle squares, drop in same orientation we will be going in
-    //         int xDiff = pinCoords.x - currentPosition.coordinates.x;
-    //         // if one square to the left or to the right, can stay in x and look
-    //         if (xDiff == -1) {
-    //             newTarget.coordinates.x = currentPosition.coordinates.x;
-    //             newTarget.orientation = RobotOrientation::X_POSITIVE;
-    //         } else if (xDiff == 1) {
-    //             newTarget.coordinates.x = currentPosition.coordinates.x;
-    //             newTarget.orientation = RobotOrientation::X_NEGATIVE;
-    //         } else if (xDiff >= 0) {
-    //             // going towards positive x, need to overshoot by one square
-    //             newTarget.coordinates.x = pinCoords.x + 1;
-    //             newTarget.orientation = RobotOrientation::X_POSITIVE;
-    //         } else if (xDiff < 0) {
-    //             // going towards negative x, need to overshoot by one square
-    //             newTarget.coordinates.x = pinCoords.x - 1;
-    //             newTarget.orientation = RobotOrientation::X_NEGATIVE;
-    //         }
-    //     }
-    // }
+void resetGridPosition(Position newPosition) {
+    currentPosition = newPosition;
+    switchNavigationState(GridNavigationState::FINISHED);
+}
 
-    // test
-    newTarget.coordinates = pinCoords;
-    newTarget.orientation = RobotOrientation::Y_NEGATIVE;
+void requestPinDropPosition(GridCoord pinCoords) {
+    // if at rightmost column and first actual column requested, need to go to leftmost first
+    if (currentPosition.coordinates.x == kGridSize && pinCoords.x == 0) {
+        currentTargetCoords = GridCoord{-1, pinCoords.y};
+        finalTargetCoords = getPinDropCoord(pinCoords, -1);
+        // if at leftmost column and last actual column requested, need to go to rightmost first
+    } else if (currentPosition.coordinates.x == -1 && pinCoords.x == kGridSize - 1) {
+        currentTargetCoords = GridCoord{kGridSize, pinCoords.y};
+        finalTargetCoords = getPinDropCoord(pinCoords, kGridSize);
+    } else {
+        currentTargetCoords = getPinDropCoord(pinCoords, currentPosition.coordinates.x);
+        finalTargetCoords = currentTargetCoords;
+    }
 
-    targetPosition = newTarget;
-    currentNavigationState = GridNavigationState::TURN_TO_X;
+    switchNavigationState(GridNavigationState::TURN_TO_Y);
     lastNavigationState = currentNavigationState;
     justSwitchedState = true;
 }
 
+void requestLeaveGrid() {
+    int xTarget;
+    int finalY;
+
+    // move to rightmost or leftmost square based on orientation
+    if (currentPosition.orientation == RobotOrientation::X_POSITIVE) {
+        xTarget = kGridSize;
+        // prioritize moving 1 towards positive y (means turning right),
+        // but if can't because at end then go 1 towards negative
+        if (currentPosition.coordinates.y == kGridSize - 1) {
+            finalY = currentPosition.coordinates.y - 1;
+        } else {
+            finalY = currentPosition.coordinates.y + 1;
+        }
+    } else {
+        xTarget = -1;
+        // prioritize moving 1 towards negative y (means turning right),
+        // but if can't because at end then go 1 towards positive
+        if (currentPosition.coordinates.y == 0) {
+            finalY = currentPosition.coordinates.y + 1;
+        } else {
+            finalY = currentPosition.coordinates.y - 1;
+        }
+    }
+
+    currentTargetCoords = GridCoord{xTarget, currentPosition.coordinates.y};
+    finalTargetCoords = GridCoord{xTarget, finalY};
+
+    switchNavigationState(GridNavigationState::TURN_TO_Y);
+    lastNavigationState = currentNavigationState;
+    justSwitchedState = true;
+}
+
+void switchToNextTargetState() {
+    // if not yet at final target, restart a movement loop to with final target
+    if (currentPosition.coordinates.x != finalTargetCoords.x ||
+        currentPosition.coordinates.y != finalTargetCoords.y) {
+        currentTargetCoords = finalTargetCoords;
+        switchNavigationState(GridNavigationState::TURN_TO_Y);
+    } else {
+        // // if finished outside of grid, turn to avoid covering the grid
+        // if (currentPosition.coordinates.x == -1 || currentPosition.coordinates.x == kGridSize) {
+        //     currentNavigationState = GridNavigationState::TURN_TO_FINAL;
+        // } else {
+        switchNavigationState(GridNavigationState::AT_TARGET);
+        // }
+    }
+}
+
 void updateGridNavigation() {
     switch (currentNavigationState) {
-    case GridNavigationState::TURN_TO_X: {
-        if (justSwitchedState) {
-            desiredTurnMovementOrientation = getNextXOrientation(currentPosition.coordinates, targetPosition.coordinates);
-            if (desiredTurnMovementOrientation == RobotOrientation::NONE) {
-                currentNavigationState = GridNavigationState::MOVE_TO_X;
-                break;
-            }
-
-            initTurnMovement(currentPosition.orientation, desiredTurnMovementOrientation);
-        }
-
-        updateTurnMovement();
-
-        if (isTurnMovementDone()) {
-            currentPosition.orientation = desiredTurnMovementOrientation;
-            currentNavigationState = GridNavigationState::MOVE_TO_X;
-        }
-        break;
-    }
-    case GridNavigationState::MOVE_TO_X: {
-        if (justSwitchedState) {
-            // in case we're on a line after turning, say we're currently crossing a line
-            isCrossingLine = true;
-            moveStartTime = millis();
-        }
-
-        if (currentPosition.coordinates.x == targetPosition.coordinates.x) {
-            currentNavigationState = GridNavigationState::TURN_TO_Y;
-            break;
-        }
-
-        Follow_line();
-
-        // if not the same line as before and line detected on left and right
-        if (!isCrossingLine &&
-            isLineDetectedLeft(ton::black) &&
-            isLineDetectedRight(ton::black) &&
-            millis() >= (moveStartTime + kSkipLineReadingDelay)) {
-            isCrossingLine = true;
-            Serial.println("X++");
-            // change position based on orientation
-            if (currentPosition.orientation == RobotOrientation::X_POSITIVE) {
-                currentPosition.coordinates.x += 1;
-            } else if (currentPosition.orientation == RobotOrientation::X_NEGATIVE) {
-                currentPosition.coordinates.x -= 1;
-            }
-        }
-
-        // count line as passed once both sensors have lost it
-        if (!isLineDetectedLeft(ton::black) && !isLineDetectedRight(ton::black)) {
-            isCrossingLine = false;
-        }
-
-        break;
-    }
     case GridNavigationState::TURN_TO_Y: {
         if (justSwitchedState) {
-            desiredTurnMovementOrientation = getNextYOrientation(currentPosition.coordinates, targetPosition.coordinates);
-            if (desiredTurnMovementOrientation == RobotOrientation::NONE) {
-                currentNavigationState = GridNavigationState::MOVE_TO_Y;
+            RobotOrientation desiredOrientation = getNextYOrientation(currentPosition.coordinates, currentTargetCoords);
+            if (desiredOrientation == RobotOrientation::NONE) {
+                switchNavigationState(GridNavigationState::MOVE_TO_Y);
                 break;
             }
 
-            initTurnMovement(currentPosition.orientation, desiredTurnMovementOrientation);
+            initTurnMovement(currentPosition.orientation, desiredOrientation);
         }
 
         updateTurnMovement();
 
         if (isTurnMovementDone()) {
-            currentPosition.orientation = desiredTurnMovementOrientation;
-            currentNavigationState = GridNavigationState::MOVE_TO_Y;
+            currentPosition.orientation = getTurnMovementEndOrientation();
+            switchNavigationState(GridNavigationState::MOVE_TO_Y);
         }
         break;
     }
     case GridNavigationState::MOVE_TO_Y: {
         if (justSwitchedState) {
-            isCrossingLine = true;
-            moveStartTime = millis();
-        }
-
-        if (currentPosition.coordinates.y == targetPosition.coordinates.y) {
-            currentNavigationState = GridNavigationState::AT_TARGET;
-            break;
-        }
-
-        Follow_line();
-
-        // if not the same line as before and line detected on left and right
-        if (!isCrossingLine &&
-            isLineDetectedLeft(ton::black) &&
-            isLineDetectedRight(ton::black) &&
-            millis() >= (moveStartTime + kSkipLineReadingDelay)) {
-            isCrossingLine = true;
-            Serial.println("Y++");
-            // change position based on orientation
-            if (currentPosition.orientation == RobotOrientation::Y_POSITIVE) {
-                currentPosition.coordinates.y += 1;
-            } else if (currentPosition.orientation == RobotOrientation::Y_NEGATIVE) {
-                currentPosition.coordinates.y -= 1;
+            if (currentPosition.coordinates.y == currentTargetCoords.y) {
+                switchNavigationState(GridNavigationState::TURN_TO_X);
+                break;
             }
+
+            initLineMovement(currentPosition.coordinates, currentTargetCoords, currentPosition.orientation);
         }
 
-        // count line as passed once both sensors have lost it
-        if (!isLineDetectedLeft(ton::black) && !isLineDetectedRight(ton::black)) {
-            isCrossingLine = false;
+        updateLineMovement();
+
+        if (isLineMovementDone()) {
+            currentPosition.coordinates = getLineMovementEndCoords();
+            switchNavigationState(GridNavigationState::TURN_TO_X);
         }
 
         break;
     }
-    case GridNavigationState::TURN_TO_FINAL: {
+    case GridNavigationState::TURN_TO_X: {
         if (justSwitchedState) {
-            if (currentPosition.orientation == targetPosition.orientation) {
-                currentNavigationState = GridNavigationState::AT_TARGET;
+            RobotOrientation desiredOrientation = getNextXOrientation(currentPosition.coordinates, currentTargetCoords);
+
+            if (desiredOrientation == RobotOrientation::NONE) {
+                switchNavigationState(GridNavigationState::MOVE_TO_X);
+                break;
             }
-            initTurnMovement(currentPosition.orientation, targetPosition.orientation);
+
+            initTurnMovement(currentPosition.orientation, desiredOrientation);
         }
 
         updateTurnMovement();
 
         if (isTurnMovementDone()) {
-            currentPosition.orientation = targetPosition.orientation;
-            currentNavigationState = GridNavigationState::AT_TARGET;
+            currentPosition.orientation = getTurnMovementEndOrientation();
+            switchNavigationState(GridNavigationState::MOVE_TO_X);
         }
         break;
     }
+    case GridNavigationState::MOVE_TO_X: {
+        if (justSwitchedState) {
+            if (currentPosition.coordinates.x == currentTargetCoords.x) {
+                switchToNextTargetState();
+                break;
+            }
+
+            initLineMovement(currentPosition.coordinates, currentTargetCoords, currentPosition.orientation);
+        }
+
+        updateLineMovement();
+
+        if (isLineMovementDone()) {
+            currentPosition.coordinates = getLineMovementEndCoords();
+            switchToNextTargetState();
+        }
+
+        break;
+    }
+    // case GridNavigationState::TURN_TO_FINAL: {
+    //     if (justSwitchedState) {
+    //         // always turn to face upwards
+    //         initTurnMovement(currentPosition.orientation, RobotOrientation::Y_NEGATIVE);
+    //     }
+
+    //     updateTurnMovement();
+
+    //     if (isTurnMovementDone()) {
+    //         currentPosition.orientation = getTurnMovementEndOrientation();
+    //         currentNavigationState = GridNavigationState::AT_TARGET;
+    //     }
+    //     break;
+    // }
     case GridNavigationState::AT_TARGET: {
         stopMotors();
-        currentNavigationState = GridNavigationState::FINISHED;
+        switchNavigationState(GridNavigationState::FINISHED);
         break;
     }
     case GridNavigationState::FINISHED: {
@@ -247,6 +244,6 @@ void updateGridNavigation() {
     lastNavigationState = currentNavigationState;
 };
 
-bool isAtPinTarget() {
+bool isGridMovementFinished() {
     return currentNavigationState == GridNavigationState::FINISHED;
 }

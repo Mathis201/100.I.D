@@ -8,25 +8,11 @@
 
 using namespace std;
 
-    MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-    , ui(new Ui::MainWindow)
+    MainWindow::MainWindow(DeviceHandler *ble,QWidget *parent)
+    : QMainWindow(parent), ui(new Ui::MainWindow), m_bleHandler(ble)
 {
     ui->setupUi(this);
     connect(ui->FinirGame, &QPushButton::clicked, this, &MainWindow::onFinirGameClicked);
-    m_bleHandler = new DeviceHandler(this);
-    m_bleHandler->startScan();
-    connect(m_bleHandler, &DeviceHandler::ready, this, [this]() {
-        m_bleHandler->subscribe(RobotInfoService::UUID,
-                                RobotInfoService::LastShotCoordsCharacteristic::UUID); //int 0-7,0-7
-        m_bleHandler->subscribe(GameInfoService::UUID,
-                                GameInfoService::GameWinnerCharacteristic::UUID); // GameWinner {NONE,PLAYER,ROBOT}
-        m_bleHandler->subscribe(RobotInfoService::UUID,
-                                RobotInfoService::LastShotResultCharacteristic::UUID); //ShotResult {HIT,SINK,MISS} du coup robot
-        m_bleHandler->subscribe(PlayerInfoService::UUID,
-                                PlayerInfoService::LastShotResultCharacteristic::UUID); //ShotResult {HIT,SINK,MISS} du coup joueur
-
-    });
     ui->difAlgo->addItems(algolevels);
     m_PlayWindow = new PlayWindow(m_bleHandler);
     ui->START->setEnabled(false);
@@ -219,7 +205,7 @@ void MainWindow::on_START_clicked()
     ui->Invalide->setText("Tous les bateaux sont en place");
     m_PlayWindow->loadBoats(grid);
     this->hide();
-    m_PlayWindow->show();
+    m_PlayWindow->showMaximized();
     return;
 }
 
@@ -227,9 +213,9 @@ void MainWindow::onFinirGameClicked()
 {
     if(!m_gameover)
     {
-        m_gameover = new GameOver(m_bleHandler);
+        //m_gameover = new GameOver(m_bleHandler);
     }
-        m_gameover -> show();
+        m_gameover -> showMaximized();
         this -> hide();
 }
 
