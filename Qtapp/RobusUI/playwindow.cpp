@@ -103,8 +103,8 @@ void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value)
         PlayerInfoService::LastShotResultCharacteristic::UUID));
 
     if (uuid == gameOver) { //player == 1, robot == 2
-
-        setState(gameFinished);
+        IsIsGamesFinishedReceived = true;
+        //setState(gameFinished);
         //Ajouter qui gagne;
         //Faire dequoi ici pour la gestion des pages
     }
@@ -124,7 +124,7 @@ void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value)
         playerShotResult = static_cast<quint8>(value.at(0));
         IsPlayerShotResultReceived = true;
     }
-    areTurnDetailsReceived(AreRobotShotcoordsReceived, IsRobotShotResultReceived, IsPlayerShotResultReceived);
+    areTurnDetailsReceived(AreRobotShotcoordsReceived, IsRobotShotResultReceived, IsPlayerShotResultReceived, IsIsGamesFinishedReceived);
 }
 
 
@@ -133,8 +133,8 @@ void PlayWindow::on_playerTurn_clicked()
     setState(playerTurn);
 }
 
-void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP){
-    if (coordsR and resultR and resultP){
+void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP, bool winner){
+    if (coordsR and resultR and resultP and winner){
 
         if (robotShotResult == 0){ //update grid coté app
             ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Hit);

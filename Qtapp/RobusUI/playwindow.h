@@ -29,12 +29,15 @@ public:
     QString playerAttacks = "";
     int lastRobotCoordsX = -1;
     int lastRobotCoordsY = -1;
+
     bool IsRobotShotResultReceived = false;
     bool AreRobotShotcoordsReceived = false;
     bool IsPlayerShotResultReceived = false;
+    bool IsIsGamesFinishedReceived = false;
+
     int robotShotResult = -1;
     int playerShotResult = -1;
-    int winner = 0;
+    int winner = -1;
 
 private slots:
     void on_attaquer_clicked();
@@ -52,7 +55,7 @@ private:
     States state = playerTurn;
     void setState(States s);
     void onBleValue(const QBluetoothUuid &uuid, const QByteArray &value);
-    void areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP);
+    void areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP, bool winner);
 
     DeviceHandler *m_bleHandler = nullptr;
     GameOver *m_gameover = nullptr;
