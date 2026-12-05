@@ -16,7 +16,7 @@ public:
     explicit AttackDialog(QWidget *parent = nullptr);
     ~AttackDialog();
 
-    void setResultAttack(int attResult);
+    void setResultAttack(int attResult, QString coords);
 
 private:
     Ui::AttackDialog *ui;

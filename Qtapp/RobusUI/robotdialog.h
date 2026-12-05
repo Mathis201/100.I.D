@@ -16,7 +16,7 @@ public:
     explicit RobotDialog(QWidget *parent = nullptr);
     ~RobotDialog();
 
-    void setResultRobot(int robResult);
+    void setResultRobot(int robResult, QString robcoords);
 
 private:
     Ui::RobotDialog *ui;

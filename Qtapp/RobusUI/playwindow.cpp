@@ -158,7 +158,7 @@ void PlayWindow:: resultPlayer(int resultAttack)
 {
     AttackDialog *Adialog = new AttackDialog(this);
 
-    Adialog -> setResultAttack(resultAttack);
+    Adialog -> setResultAttack(resultAttack, //COORDONNÉESJOUEUR);
     Adialog -> setAttribute (Qt:: WA_DeleteOnClose);
     Adialog -> setModal(true);
     Adialog -> setFixedSize(500,300);
@@ -169,7 +169,9 @@ void PlayWindow:: resultRobot(int resultRobot)
 {
     RobotDialog *Rdialog = new RobotDialog(this);
 
-    Rdialog -> setResultRobot(resultRobot);
+    Qstring coords = Qchar('A' + lastRobotCoordsY - 1) + Qstring::number(lastRobotCoordsX);
+
+    Rdialog -> setResultRobot(resultRobot, coords);
     Rdialog -> setAttribute (Qt:: WA_DeleteOnClose);
     Rdialog -> setModal(true);
     Rdialog -> setFixedSize(500,300);
