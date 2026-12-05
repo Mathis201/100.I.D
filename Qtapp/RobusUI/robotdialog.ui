@@ -23,15 +23,15 @@
     </rect>
    </property>
    <property name="text">
-    <string>PushButton</string>
+    <string>OK</string>
    </property>
   </widget>
   <widget class="QTextBrowser" name="textBrowser">
    <property name="geometry">
     <rect>
-     <x>140</x>
+     <x>90</x>
      <y>20</y>
-     <width>151</width>
+     <width>231</width>
      <height>41</height>
     </rect>
    </property>

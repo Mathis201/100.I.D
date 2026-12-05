@@ -1,17 +1,19 @@
-#include "gameover.h"
 #include "DeviceHandler.h"
 #include "ui_gameover.h"
 #include "firstwindow.h"
 #include "../../Shared/Messaging/ble_setup.h"
+#include "mainwindow.h"
+#include "playwindow.h"
 
 
-GameOver::GameOver(DeviceHandler *ble, QWidget *parent)
-    : QWidget(parent), ui(new Ui::GameOver), m_bleHandler(ble)
+GameOver::GameOver(PlayWindow *PlayWin, DeviceHandler *ble, QWidget *parent)
+    : QWidget(parent), ui(new Ui::GameOver),PlayWin(PlayWin), m_bleHandler(ble)
 {
     ui->setupUi(this);
     m_bleHandler->readValue(GameInfoService::UUID, GameInfoService::GameWinnerCharacteristic::UUID);
     connect(m_bleHandler, &DeviceHandler::valueReceived,
             this, &GameOver::onBleValue);
+    PlayWin->close();
 }
 
 GameOver::~GameOver()
@@ -24,7 +26,7 @@ void GameOver::on_buttonRecommencer_clicked()
     if(!m_firstwindow){
         m_firstwindow = new firstwindow();
     }
-    m_firstwindow -> show();
+    m_firstwindow -> showFullScreen();
     this -> hide();
 
 }
@@ -34,10 +36,10 @@ void GameOver::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value){
         GameInfoService::GameWinnerCharacteristic::UUID));
 
     if(static_cast<quint8>(value.at(0)) == 1){ //player
-        ui->winner->setText("VICTOIRE, Félicitation !");
+        ui->labelResult->setText("VICTOIRE, Félicitation !");
     }
     else if(static_cast<quint8>(value.at(0)) == 2){ //robot
-        ui->winner->setText("DÉFAITE, Meilleure chance la prochaine fois !");
+        ui->labelResult->setText("DÉFAITE, Meilleure chance la prochaine fois !");
     }
 
 

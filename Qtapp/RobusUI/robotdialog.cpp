@@ -2,9 +2,12 @@
 #include "ui_robotdialog.h"
 #include <QPushButton>
 
-RobotDialog::RobotDialog(QWidget *parent)
+RobotDialog::RobotDialog(PlayWindow *playWin, DeviceHandler *ble, int winner, QWidget *parent)
     : QDialog(parent)
     , ui(new Ui::RobotDialog)
+    , winner(winner)
+    , m_bleHandler(ble)
+    ,playWin(playWin)
 {
     ui->setupUi(this);
 
@@ -16,6 +19,12 @@ RobotDialog::RobotDialog(QWidget *parent)
 RobotDialog::~RobotDialog()
 {
     delete ui;
+    if (winner == 2){
+        if (!GOwindow){
+            GOwindow = new GameOver(playWin, m_bleHandler);
+        }
+        GOwindow -> show();
+    }
 }
 
 void RobotDialog::setResultRobot(int robResult, QString robcoords)
@@ -36,5 +45,4 @@ void RobotDialog::setResultRobot(int robResult, QString robcoords)
         ui->robotAttackLabel->setText("RÉSULTAT INCONNU");
         break;
     }
-
 }
