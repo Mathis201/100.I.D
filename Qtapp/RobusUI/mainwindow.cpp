@@ -92,7 +92,8 @@ void MainWindow::checkBoat(){
 
             grid[r][c] = boatNum + 1;                          // your game state (unchanged)
             ui->myBoard->setShip(r, c, boatId); // display
-            ui->label_3->setText("Placez le bateau #" + QString::number(boatNum + 2) + ", long de " + QString::number(boatLength[boatNum + 1]) + " cases");
+            ui->label_3->setText("Placez le bateau #" + QString::number(boatNum + 2));
+            ui->labelTailleBateau->setText("Longueur du bateau: " + QString::number(boatLength[boatNum + 1]) + " cases");
         }
 
         apercuClicked = false;
