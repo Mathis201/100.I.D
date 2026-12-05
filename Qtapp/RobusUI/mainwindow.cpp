@@ -200,6 +200,7 @@ void MainWindow::on_START_clicked()
     stream.setByteOrder(QDataStream::LittleEndian);
 
     stream << algoIndex - 1 ;
+
     m_bleHandler->writeValue(GameInfoService::UUID, GameInfoService::AlgorithmStrengthCharacteristic::UUID, payload); //0 facile, 1 normal, 2 difficile
 
     m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::GridCharacteristic::UUID, convertGrid(grid).toUtf8());

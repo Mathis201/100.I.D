@@ -18,3 +18,5 @@ GridCoord getNextRobotShot();
 GameWinner getGameWinner();
 
 void debugPrintRobotGrid();
+
+void debugPrintGrid(int grid[kGridSize][kGridSize]);

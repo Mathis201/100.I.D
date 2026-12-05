@@ -94,6 +94,8 @@ void PlayWindow::on_attaquer_clicked()
 
 void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value){
 
+    qDebug() << "BLE:" << uuid << value.toHex();
+
     static const QBluetoothUuid robotCoords(QString::fromStdString(
         RobotInfoService::LastShotCoordsCharacteristic::UUID));
     static const QBluetoothUuid robotResult(QString::fromStdString(
@@ -103,17 +105,24 @@ void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value)
     static const QBluetoothUuid playerResult(QString::fromStdString(
         PlayerInfoService::LastShotResultCharacteristic::UUID));
 
+    if (value.isEmpty()) return;
+
     if (uuid == gameOver) { //player == 1, robot == 2
         IsIsGamesFinishedReceived = true;
         winner = static_cast<quint8>(value.at(0));
     }
 
     else if (uuid == robotCoords) {
+        if (value.size() < 2) return;
 
-        lastRobotCoordsX = (value.at(0) - 'A') + 1;
-        lastRobotCoordsY = (value.at(1) - '0');
+        int row = toupper(static_cast<quint8>(value.at(0))) - 'A';
+        int col = static_cast<quint8>(value.at(1)) - '1';
+
+        if (row < 0 || row > 7 || col < 0 || col > 7) return;
+
+        lastRobotCoordsX = row;
+        lastRobotCoordsY = col;
         AreRobotShotcoordsReceived = true;
-
     }
     else if (uuid == robotResult) {
         robotShotResult = static_cast<quint8>(value.at(0));
@@ -141,12 +150,14 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
         else if (robotShotResult == 2){
             ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Miss);
         }
-        //spawn pop up
 
-        if(winner == 2 or winner == 0){
-            resultRobot(robotShotResult);
+        if (state == robusTurn){ //spawn pop up
+            if(winner == 2 or winner == 0){
+                resultRobot(robotShotResult);
+            }
+            resultPlayer(playerShotResult , playerAttacks.trimmed().right(2));
         }
-        resultPlayer(playerShotResult , playerAttacks.trimmed().right(2));
+
 
         AreRobotShotcoordsReceived = false;
         IsRobotShotResultReceived = false;
@@ -173,7 +184,7 @@ void PlayWindow:: resultRobot(int resultRobot)
 {
     RobotDialog *Rdialog = new RobotDialog(this, m_bleHandler,winner, this);
 
-    QString coords = QChar('A' + lastRobotCoordsY) + QString::number(lastRobotCoordsX + 1);
+    QString coords = QChar('A' + lastRobotCoordsY ) + QString::number(lastRobotCoordsX + 1);
 
     Rdialog -> setResultRobot(resultRobot, coords);
     Rdialog -> setAttribute (Qt:: WA_DeleteOnClose);

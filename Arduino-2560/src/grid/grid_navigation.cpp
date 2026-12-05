@@ -57,8 +57,8 @@ static GridCoord getPinDropCoord(GridCoord pinCoord, int startX) {
 }
 
 void switchNavigationState(GridNavigationState newState) {
-    Serial.print("Switched grid navigation state to ");
-    Serial.println((int)newState);
+    // Serial.print("Switched grid navigation state to ");
+    // Serial.println((int)newState);
     currentNavigationState = newState;
 }
 
