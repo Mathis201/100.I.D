@@ -2,9 +2,13 @@
 #include "ui_attackdialog.h"
 #include <QPushButton>
 
-AttackDialog::AttackDialog(QWidget *parent)
+AttackDialog::AttackDialog(PlayWindow *playWin, DeviceHandler *ble, int winner, QWidget *parent)
+
     : QDialog(parent)
     , ui(new Ui::AttackDialog)
+    , winner(winner)
+    , m_bleHandler(ble)
+    , playWin(playWin)
 {
     ui->setupUi(this);
     setFixedSize(800,500);
@@ -15,6 +19,12 @@ AttackDialog::AttackDialog(QWidget *parent)
 AttackDialog::~AttackDialog()
 {
     delete ui;
+    if (winner == 1){
+        if (!GOwindow){
+            GOwindow = new GameOver(playWin, m_bleHandler);
+        }
+        GOwindow -> show();
+    }
 }
 
 void AttackDialog::setResultAttack(int attResult)

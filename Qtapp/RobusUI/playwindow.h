@@ -57,7 +57,7 @@ private:
     States state = playerTurn;
     void setState(States s);
     void onBleValue(const QBluetoothUuid &uuid, const QByteArray &value);
-    void areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP, bool winner);
+    void areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP, bool Iswinner);
 
     DeviceHandler *m_bleHandler = nullptr;
     GameOver *m_gameover = nullptr;

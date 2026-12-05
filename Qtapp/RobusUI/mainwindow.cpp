@@ -225,7 +225,7 @@ void MainWindow::onFinirGameClicked()
 {
     if(!m_gameover)
     {
-        m_gameover = new GameOver(m_bleHandler);
+        //m_gameover = new GameOver(m_bleHandler);
     }
         m_gameover -> show();
         this -> hide();
