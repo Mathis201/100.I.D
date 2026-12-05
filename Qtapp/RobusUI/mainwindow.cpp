@@ -13,6 +13,7 @@ using namespace std;
 {
     ui->setupUi(this);
     connect(ui->FinirGame, &QPushButton::clicked, this, &MainWindow::onFinirGameClicked);
+=======
     // m_bleHandler = new DeviceHandler(this);
     // m_bleHandler->startScan();
     // connect(m_bleHandler, &DeviceHandler::ready, this, [this]() {
