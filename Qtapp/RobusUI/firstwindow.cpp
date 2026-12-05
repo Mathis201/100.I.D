@@ -38,7 +38,7 @@ void firstwindow::onPushButtonClicked()
     if (!mainWin){
         mainWin = new MainWindow(m_bleHandler);
     }
-
+    m_bleHandler->writeValue(GameInfoService::UUID,GameInfoService::IsNewGameRequestedCharacteristic::UUID, QByteArray(1, 1));   // true
     mainWin -> showMaximized();
     this -> hide();
 
