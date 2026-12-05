@@ -8,26 +8,11 @@
 
 using namespace std;
 
-    MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-    , ui(new Ui::MainWindow)
+    MainWindow::MainWindow(DeviceHandler *ble,QWidget *parent)
+    : QMainWindow(parent), ui(new Ui::MainWindow), m_bleHandler(ble)
 {
     ui->setupUi(this);
     connect(ui->FinirGame, &QPushButton::clicked, this, &MainWindow::onFinirGameClicked);
-    m_bleHandler = new DeviceHandler(this);
-    m_bleHandler->startScan();
-    //m_bleHandler->startScan();
-    connect(m_bleHandler, &DeviceHandler::ready, this, [this]() {
-        m_bleHandler->subscribe(RobotInfoService::UUID,
-                                RobotInfoService::LastShotCoordsCharacteristic::UUID); //int 0-7,0-7
-        m_bleHandler->subscribe(GameInfoService::UUID,
-                                GameInfoService::GameWinnerCharacteristic::UUID); // GameWinner {NONE,PLAYER,ROBOT}
-        m_bleHandler->subscribe(RobotInfoService::UUID,
-                                RobotInfoService::LastShotResultCharacteristic::UUID); //ShotResult {HIT,SINK,MISS} du coup robot
-        m_bleHandler->subscribe(PlayerInfoService::UUID,
-                                PlayerInfoService::LastShotResultCharacteristic::UUID); //ShotResult {HIT,SINK,MISS} du coup joueur
-
-    });
 =======
     // m_bleHandler = new DeviceHandler(this);
     // m_bleHandler->startScan();
@@ -41,7 +26,6 @@ using namespace std;
     //     m_bleHandler->subscribe(PlayerInfoService::UUID,
     //                             PlayerInfoService::LastShotResultCharacteristic::UUID); //ShotResult {HIT,SINK,MISS} du coup joueur
     //});
->>>>>>> 39a1a7b989e85eab036b7ca659ac5d835bc053e1
     ui->difAlgo->addItems(algolevels);
     m_PlayWindow = new PlayWindow(m_bleHandler);
     ui->START->setEnabled(false);

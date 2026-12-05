@@ -23,7 +23,7 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    MainWindow(QWidget *parent = nullptr);
+    MainWindow(DeviceHandler *ble,QWidget *parent = nullptr);
     ~MainWindow();
     bool rotation = false; //false pour horizontal et true pour vertical
     int grid[8][8] = {0}; //grille 8x8
@@ -50,11 +50,11 @@ private slots:
 
 private:
     Ui::MainWindow *ui;
-    DeviceHandler *m_bleHandler = nullptr; // Instance du gestionnaire BLE
+
     PlayWindow *m_PlayWindow;
     QVector<QPoint> boatCells(int row, int col, int dRow, int dCol, int length) const;
     bool canPlace(const QVector<QPoint> &cells) const;
-
+    DeviceHandler *m_bleHandler = nullptr;
     GameOver *m_gameover = nullptr;
 };
 #endif // MAINWINDOW_H

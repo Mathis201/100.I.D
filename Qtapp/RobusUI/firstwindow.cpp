@@ -36,12 +36,11 @@ firstwindow::~firstwindow()
 void firstwindow::onPushButtonClicked()
 {
     if (!mainWin){
-        mainWin = new MainWindow();
         mainWin = new MainWindow(m_bleHandler);
     }
     mainWin -> show();
     this -> hide();
-}}
+}
 
 void firstwindow::on_checkConnection_clicked()
 {
