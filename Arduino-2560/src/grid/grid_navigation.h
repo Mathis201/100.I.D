@@ -4,4 +4,4 @@
 void resetGridPosition(Position newPosition);
 void requestPinDropPosition(GridCoord pinCoords);
 void updateGridNavigation();
-bool isAtPinTarget();
+bool isGridMovementFinished();
