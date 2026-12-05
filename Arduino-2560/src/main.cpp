@@ -57,14 +57,9 @@ void setup() {
     audio_init(15);
     initLineSensor();
     initServo();
-    initSerialManager(Serial);
+    initSerialManager(Serial2);
 
-    resetGameManager();
-    debugPrintRobotGrid();
-
-    setRobotAlgorithmStrength(AlgorithmStrength::NORMAL);
-
-    switchRobotState(INITIAL_SETUP);
+    switchRobotState(WAIT_FOR_NEXT_GAME);
 }
 
 void loop() {
@@ -100,9 +95,9 @@ void loop() {
     updateLineFollower();
     // getNormalizedLineReading();
 
-    if (ROBUS_IsBumper(RIGHT) && (currentRobotState != INITIAL_SETUP && currentRobotState != MOVE_TO_PLAYER_SHOT)) {
-        switchRobotState(INITIAL_SETUP);
-    }
+    // if (ROBUS_IsBumper(RIGHT) && (currentRobotState != INITIAL_SETUP && currentRobotState != MOVE_TO_PLAYER_SHOT)) {
+    //     switchRobotState(INITIAL_SETUP);
+    // }
 
     switch (currentRobotState) {
     case WAIT_FOR_NEXT_GAME: {
@@ -139,7 +134,7 @@ void loop() {
 
         // for movement tests
         // requestPinDropPosition(GridCoord{2, 2});
-        switchRobotState(WAIT_FOR_PLAYER_SHOT);
+        // switchRobotState(WAIT_FOR_PLAYER_SHOT);
         break;
     }
 
@@ -246,7 +241,7 @@ void loop() {
 
                 switchRobotState(REGISTER_PLAYER_SHOT);
 
-                targetTime = millis();
+                targetTime = millis() + puckGateMovementDelay;
                 timerRunning = true;
             }
 
