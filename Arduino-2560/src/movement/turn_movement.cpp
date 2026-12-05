@@ -13,11 +13,12 @@ enum class TurnMovementState {
     FINISHED
 };
 
-constexpr float kTurnSpeed = 100;
+constexpr float kMovementSpeed = 100;
+constexpr float kMovementAccel = 500;
 
 constexpr int kForwardOffset = 20;
-constexpr int kTurnAngleOffset = 10;
-constexpr float kTurnLineCheckThreshold = 0.85;
+constexpr int kTurnAngleOffset = -10;
+constexpr float kTurnLineCheckThreshold = 0.8;
 
 static TurnMovementState currentTurnState;
 static TurnMovementState lastTurnState;
@@ -29,8 +30,7 @@ static int targetAngleDelta;
 static float leftPositionRef;
 static float rightPositionRef;
 
-static int movementTurnOffset = 0;
-static int movementForwardOffset = 0;
+static int movementForwardOffset;
 
 static RobotOrientation wantedOrientation;
 
@@ -44,12 +44,10 @@ void initTurnMovement(RobotOrientation robotOrientation, RobotOrientation _wante
     targetLineColor = ton::black;
 
     targetAngleDelta = getOrientationDegreeDelta(robotOrientation, wantedOrientation);
-    if (targetAngleDelta > 0) {
+    if (targetAngleDelta < -180) {
         movementForwardOffset = kForwardOffset;
-        movementTurnOffset = kTurnAngleOffset;
     } else {
         movementForwardOffset = -kForwardOffset;
-        movementTurnOffset = -kTurnAngleOffset;
     }
     currentTurnState = TurnMovementState::OFFSET_FORWARD;
     lastTurnState = currentTurnState;
@@ -60,7 +58,7 @@ void updateTurnMovement() {
     switch (currentTurnState) {
     case TurnMovementState::OFFSET_FORWARD:
         if (justSwitchedState) {
-            requestStraightDistance(movementForwardOffset);
+            requestStraightDistance(movementForwardOffset, 0, kMovementSpeed, kMovementAccel);
         }
 
         updateMotorProfiles();
@@ -75,7 +73,7 @@ void updateTurnMovement() {
         if (justSwitchedState) {
             leftPositionRef = getLeftMotorPosition();
             rightPositionRef = getRightMotorPosition();
-            requestTurnDegrees(targetAngleDelta + movementTurnOffset, kTurnSpeed);
+            requestTurnDegrees(targetAngleDelta + kTurnAngleOffset, kMovementSpeed, kMovementAccel);
         }
 
         updateMotorProfiles();

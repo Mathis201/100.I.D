@@ -163,7 +163,7 @@ float getAngleSince(float referenceLeftPosition, float referenceRightPosition) {
     float leftMm = currentLeftPosition - referenceLeftPosition;
     float rightMm = currentRightPosition - referenceRightPosition;
 
-    float angle = (rightMm - leftMm) / kTrackWidthMm * 180 / PI; // angle en degrés
+    float angle = (rightMm - leftMm) / kTrackWidthMm * 180.0 / PI; // angle en degrés
 
     return angle;
 }
