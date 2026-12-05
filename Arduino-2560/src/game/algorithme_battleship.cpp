@@ -12,7 +12,7 @@ void initialiser_ordi(EtatOrdi &etat) {
     etat.nb_en_attente = 0;
 }
 
-bool coord_valide(Coord coup) {
+bool coord_valide(GridCoord coup) {
     return coup.x >= 0 && coup.x < kGridSize &&
            coup.y >= 0 && coup.y < kGridSize;
 }
@@ -23,7 +23,7 @@ bool case_inconnue(int x, int y,
            grille_vue[y][x] == 0;
 }
 
-Coord coup_aleatoire(const int grille_vue[kGridSize][kGridSize]) {
+GridCoord coup_aleatoire(const int grille_vue[kGridSize][kGridSize]) {
     int inconnues = 0;
     for (int y = 0; y < kGridSize; y++)
         for (int x = 0; x < kGridSize; x++)
@@ -46,7 +46,7 @@ Coord coup_aleatoire(const int grille_vue[kGridSize][kGridSize]) {
     return {-1, -1};
 }
 
-bool choisir_orientation(Coord &coup,
+bool choisir_orientation(GridCoord &coup,
                          const int grille_vue[kGridSize][kGridSize],
                          int actif_code) {
     int nb = 0;
@@ -69,7 +69,7 @@ bool choisir_orientation(Coord &coup,
         }
     }
 
-    Coord possibles[4];
+    GridCoord possibles[4];
     int n = 0;
     if (nb == 1) {
         for (int d = 0; d < 4; d++) {
@@ -95,10 +95,10 @@ bool choisir_orientation(Coord &coup,
     return true;
 }
 
-Coord coup_normal(
+GridCoord coup_normal(
     const int grille_vue[kGridSize][kGridSize], EtatOrdi &etat) {
     if (etat.bateau_actif) {
-        Coord coup;
+        GridCoord coup;
         if (choisir_orientation(coup, grille_vue, etat.actif_code))
             return coup;
         etat.bateau_actif = false;
@@ -117,7 +117,7 @@ Coord coup_normal(
         etat.bateau_actif = true;
         etat.actif_code = code;
 
-        Coord coup;
+        GridCoord coup;
         if (choisir_orientation(coup, grille_vue, etat.actif_code))
             return coup;
         etat.bateau_actif = false;
@@ -125,7 +125,7 @@ Coord coup_normal(
     return coup_aleatoire(grille_vue);
 }
 
-Coord coup_triche(const int grille_vue[kGridSize][kGridSize], const int grille_bateaux_adversaire[kGridSize][kGridSize]) {
+GridCoord coup_triche(const int grille_vue[kGridSize][kGridSize], const int grille_bateaux_adversaire[kGridSize][kGridSize]) {
 
     for (int id = 1; id < NB_BATEAUX + 1; id++) {
 
@@ -141,7 +141,7 @@ Coord coup_triche(const int grille_vue[kGridSize][kGridSize], const int grille_b
     return {-1, -1};
 }
 
-Coord effectuer_prochain_coup(
+GridCoord effectuer_prochain_coup(
     const int grille_vue[kGridSize][kGridSize],
     const int grille_bateaux_adversaire[kGridSize][kGridSize], // pour le mode triche seulement
     EtatOrdi &etat,
@@ -161,12 +161,10 @@ Coord effectuer_prochain_coup(
     return {-1, -1};
 }
 
-
 ShotResult evaluer_coup(
-    Coord coup,
+    GridCoord coup,
     const int grille_cible[kGridSize][kGridSize],
-    int grille_vue_tireur[kGridSize][kGridSize])
-{
+    int grille_vue_tireur[kGridSize][kGridSize]) {
     int id = grille_cible[coup.y][coup.x];
 
     if (id == 0) {
@@ -197,7 +195,7 @@ ShotResult evaluer_coup(
 }
 
 void mettre_a_jour_stats_ordi(
-    Coord coup, ShotResult resultat,
+    GridCoord coup, ShotResult resultat,
     const int grille_vue_ordi[kGridSize][kGridSize],
     EtatOrdi &etat) {
     etat.nb_de_coup++;
@@ -214,7 +212,7 @@ void mettre_a_jour_stats_ordi(
 
         // enlever un bateau coule de la liste
         for (int i = 0; i < etat.nb_en_attente;) {
-            Coord position = etat.next_boat_to_do[i].coord;
+            GridCoord position = etat.next_boat_to_do[i].coord;
             int code_attente = grille_vue_ordi[position.y][position.x];
             if (code_attente < 0)
                 code_attente = -code_attente;
@@ -237,7 +235,7 @@ void mettre_a_jour_stats_ordi(
         // Ne jamais ajouter deux fois le meme
         bool deja_en_attente = false;
         for (int i = 0; i < etat.nb_en_attente; i++) {
-            Coord position = etat.next_boat_to_do[i].coord;
+            GridCoord position = etat.next_boat_to_do[i].coord;
             if (grille_vue_ordi[position.y][position.x] == code) {
                 deja_en_attente = true;
                 break;

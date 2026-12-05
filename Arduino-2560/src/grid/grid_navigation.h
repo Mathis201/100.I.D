@@ -2,6 +2,6 @@
 #include "game_defs.h"
 
 void resetGridPosition(Position newPosition);
-void requestPinDropPosition(Coord pinCoords);
+void requestPinDropPosition(GridCoord pinCoords);
 void updateGridNavigation();
 bool isAtPinTarget();

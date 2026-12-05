@@ -22,7 +22,7 @@ enum class GameWinner : uint8_t {
     _COUNT
 };
 
-struct Coord {
+struct GridCoord {
     int x;
     int y;
 };
@@ -36,7 +36,7 @@ enum class RobotOrientation {
 };
 
 struct Position {
-    Coord coordinates;
+    GridCoord coordinates;
     RobotOrientation orientation;
 };
 
