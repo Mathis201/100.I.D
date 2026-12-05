@@ -28,6 +28,7 @@ void GameOver::on_buttonRecommencer_clicked()
     }
     m_firstwindow -> showFullScreen();
     this -> hide();
+    m_bleHandler->disconnectDevice();
 
 }
 

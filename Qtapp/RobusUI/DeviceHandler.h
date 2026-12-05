@@ -19,8 +19,9 @@ public:
     void subscribe(const std::string &serviceUuid, const std::string &charUuid); // for notifications
 
     bool getConnection();
-
     bool isDeviceConnected = false;
+
+    void disconnectDevice();
 
 signals:
     void ready();                                   // all services discovered

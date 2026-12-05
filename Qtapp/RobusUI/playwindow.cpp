@@ -85,6 +85,7 @@ void PlayWindow::on_attaquer_clicked()
     else {
         ui->attaqueCoords->clear();
         playerAttacks += coords;
+        qDebug() << playerAttacks;
         ui->Invalide->setText("");
         m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::LastShotCoordsCharacteristic::UUID, coords.toUtf8()); //send player attack coords
         setState(robusTurn);
@@ -145,7 +146,7 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
         if(winner == 2 or winner == 0){
             resultRobot(robotShotResult);
         }
-        resultPlayer(playerShotResult,playerAttacks);
+        resultPlayer(playerShotResult , playerAttacks.trimmed().right(2));
 
         AreRobotShotcoordsReceived = false;
         IsRobotShotResultReceived = false;
@@ -172,7 +173,7 @@ void PlayWindow:: resultRobot(int resultRobot)
 {
     RobotDialog *Rdialog = new RobotDialog(this, m_bleHandler,winner, this);
 
-    QString coords = QChar('A' + lastRobotCoordsY - 1) + QString::number(lastRobotCoordsX);
+    QString coords = QChar('A' + lastRobotCoordsY) + QString::number(lastRobotCoordsX + 1);
 
     Rdialog -> setResultRobot(resultRobot, coords);
     Rdialog -> setAttribute (Qt:: WA_DeleteOnClose);
