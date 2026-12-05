@@ -159,7 +159,7 @@ void decelerateToStop() {
     initMotorProfiles(0, 0, 0, 0, kMaxSpeed, kAccel, true);
 }
 
-float getAngleSince(long referenceLeftPosition, long referenceRightPosition) {
+float getAngleSince(float referenceLeftPosition, float referenceRightPosition) {
     float leftMm = currentLeftPosition - referenceLeftPosition;
     float rightMm = currentRightPosition - referenceRightPosition;
 

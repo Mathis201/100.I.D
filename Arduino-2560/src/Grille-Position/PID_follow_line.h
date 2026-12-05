@@ -14,8 +14,8 @@ void follow_line_calc(int Vitesse_P_N);
 
 enum Avance_Recule {
 
-Avance,
-Recule
+    Avance,
+    Recule
 
 };
 

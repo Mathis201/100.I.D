@@ -78,8 +78,8 @@ DataType stringToData(const String &stringData, SerialMessageID messageID, bool 
             }
 
             // if wanted type is coordinate, transform to x and y int positions
-            if constexpr (detail::is_same_v<DataType, Coord>) {
-                Coord shotCoord;
+            if constexpr (detail::is_same_v<DataType, GridCoord>) {
+                GridCoord shotCoord;
                 // y is row letter code minus 'A' (first row)
                 shotCoord.y = stringData[0] - 'A';
                 // x is directly an int, offset by 1
@@ -171,7 +171,7 @@ String dataToString(const DataType &data, SerialMessageID messageID) {
         if constexpr (detail::is_same_v<DataType, String>) {
             return data;
         }
-        if constexpr (detail::is_same_v<DataType, Coord>) {
+        if constexpr (detail::is_same_v<DataType, GridCoord>) {
             String shotCoords;
             // A char code plus y -> letter for row
             shotCoords += char(data.y + 'A');
