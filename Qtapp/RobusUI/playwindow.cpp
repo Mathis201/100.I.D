@@ -143,6 +143,8 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
             ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Miss);
         }
         //spawn pop up
+        resultPlayer(playerShotResult);
+
         qDebug() << "yes";
         AreRobotShotcoordsReceived = false;
         IsRobotShotResultReceived = false;
@@ -150,4 +152,26 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
         setState(playerTurn);
     }
     else return;
+}
+
+void PlayWindow:: resultPlayer(int resultAttack)
+{
+    AttackDialog *Adialog = new AttackDialog(this);
+
+    Adialog -> setResultAttack(resultAttack);
+    Adialog -> setAttribute (Qt:: WA_DeleteOnClose);
+    Adialog -> setModal(true);
+    Adialog -> setFixedSize(500,300);
+    Adialog -> show();
+}
+
+void PlayWindow:: resultRobot(int resultRobot)
+{
+    RobotDialog *Rdialog = new RobotDialog(this);
+
+    Rdialog -> setResultRobot(resultRobot);
+    Rdialog -> setAttribute (Qt:: WA_DeleteOnClose);
+    Rdialog -> setModal(true);
+    Rdialog -> setFixedSize(500,300);
+    Rdialog -> show();
 }

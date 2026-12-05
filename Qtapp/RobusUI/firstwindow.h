@@ -1,5 +1,9 @@
 #pragma once
 
+#include "DeviceHandler.h"
+#include <QRegularExpression>
+#include "../../Shared/Messaging/ble_setup.h"
+
 #ifndef FIRSTWINDOW_H
 #define FIRSTWINDOW_H
 
@@ -23,9 +27,12 @@ public:
 private slots:
     void onPushButtonClicked();
 
+    void on_checkConnection_clicked();
+
 private:
     Ui::firstwindow *ui;
     MainWindow *mainWin = nullptr;
+    DeviceHandler *m_bleHandler = nullptr; // Instance du gestionnaire BLE
 
 };
 

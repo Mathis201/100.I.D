@@ -3,6 +3,7 @@
 #include "../../Shared/Messaging/ble_setup.h"
 #include <QCoreApplication>
 #include <QPermissions>
+#include "firstwindow.h"
 
 DeviceHandler::~DeviceHandler()
 {
@@ -45,6 +46,7 @@ void DeviceHandler::addDevice(const QBluetoothDeviceInfo &device)
 
         connect(m_control, &QLowEnergyController::connected, this, [this]() {
             qDebug() << "Connected to Robus. Searching for services";
+            isDeviceConnected = true;
             m_control->discoverServices();
         });
 
@@ -128,6 +130,9 @@ void DeviceHandler::subscribe(const std::string &serviceUuid, const std::string 
         m_services[toUuid(serviceUuid)]->writeDescriptor(cccd, QByteArray::fromHex("0100"));
 }
 
+bool DeviceHandler::getConnection(){
+    return isDeviceConnected;
+}
 
 
 

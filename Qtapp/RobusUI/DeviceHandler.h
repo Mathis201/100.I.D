@@ -18,6 +18,10 @@ public:
     void readValue(const std::string &serviceUuid, const std::string &charUuid);
     void subscribe(const std::string &serviceUuid, const std::string &charUuid); // for notifications
 
+    bool getConnection();
+
+    bool isDeviceConnected = false;
+
 signals:
     void ready();                                   // all services discovered
     void valueReceived(const QBluetoothUuid &charUuid, const QByteArray &value);

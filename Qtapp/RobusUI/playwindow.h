@@ -8,6 +8,7 @@
 #include <QLowEnergyController>
 #include <QLowEnergyService>
 #include "attackdialog.h"
+#include "robotdialog.h"
 
 
 class DeviceHandler;
