@@ -5,3 +5,4 @@ void resetGridPosition(Position newPosition);
 void requestPinDropPosition(GridCoord pinCoords);
 void updateGridNavigation();
 bool isGridMovementFinished();
+void requestLeaveGrid();
