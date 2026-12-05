@@ -11,7 +11,7 @@ firstwindow::firstwindow(QWidget *parent)
 {
 
     ui->setupUi(this);
-    ui->ButtonStart->setEnabled(false);
+    //ui->ButtonStart->setEnabled(false);
     connect(ui->ButtonStart, &QPushButton::clicked, this, &firstwindow::onPushButtonClicked);
 
     m_bleHandler = new DeviceHandler(this);
@@ -38,8 +38,10 @@ void firstwindow::onPushButtonClicked()
     if (!mainWin){
         mainWin = new MainWindow(m_bleHandler);
     }
-    mainWin -> show();
+
+    mainWin -> showFullScreen();
     this -> hide();
+
 }
 
 void firstwindow::on_checkConnection_clicked()

@@ -227,7 +227,7 @@ void MainWindow::onFinirGameClicked()
     {
         m_gameover = new GameOver(m_bleHandler);
     }
-        m_gameover -> show();
+        m_gameover -> showFullScreen();
         this -> hide();
 }
 
