@@ -1,7 +1,7 @@
-#include <Arduino.h>
+#include "game_defs.h"
 #include "game_manager.h"
 #include "placer_bateau_aleatoirement.h"
-#include "game_defs.h"
+#include <Arduino.h>
 
 const AlgorithmStrength TEST_MODE = AlgorithmStrength::NORMAL; // algo to test
 
@@ -18,7 +18,7 @@ static bool testerAlgorithme(int grille[kGridSize][kGridSize]) {
     setRobotAlgorithmStrength(TEST_MODE);
 
     while (nbCoules < kNumberOfBoats && nbCoups < kGridSize * kGridSize) {
-        Coord coup = getNextRobotShot();
+        GridCoord coup = getNextRobotShot();
 
         if (coup.x < 0 || coup.x >= kGridSize ||
             coup.y < 0 || coup.y >= kGridSize) {

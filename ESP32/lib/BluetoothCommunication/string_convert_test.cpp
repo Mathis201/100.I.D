@@ -41,34 +41,34 @@ void runStringToDataTests() {
     assert(stringToData<AlgorithmStrength>("PROF", SerialMessageID::ALGORITHM_STRENGTH, err) == AlgorithmStrength() && err);
     assert(stringToData<AlgorithmStrength>("", SerialMessageID::ALGORITHM_STRENGTH, err) == AlgorithmStrength() && err);
 
-    // 3. ROBOT_LAST_SHOT_COORDS & PLAYER_LAST_SHOT_COORDS (String & Coord)
+    // 3. ROBOT_LAST_SHOT_COORDS & PLAYER_LAST_SHOT_COORDS (String & GridCoord)
     String validCoord = String(kValidRows[0]) + kValidColumns[0];
     assert(stringToData<String>(validCoord, SerialMessageID::PLAYER_LAST_SHOT_COORDS, err) == validCoord && !err);
     assert(stringToData<String>(validCoord, SerialMessageID::ROBOT_LAST_SHOT_COORDS, err) == validCoord && !err);
 
-    // Coord conversion
-    Coord c0 = stringToData<Coord>(validCoord, SerialMessageID::PLAYER_LAST_SHOT_COORDS, err);
+    // GridCoord conversion
+    GridCoord c0 = stringToData<GridCoord>(validCoord, SerialMessageID::PLAYER_LAST_SHOT_COORDS, err);
     assert(!err && c0.y == (kValidRows[0] - 'A') && c0.x == String(kValidColumns[0]).toInt() - 1);
 
     String lastValidCoord = String(kValidRows[kGridSize - 1]) + kValidColumns[kGridSize - 1];
-    Coord cLast = stringToData<Coord>(lastValidCoord, SerialMessageID::ROBOT_LAST_SHOT_COORDS, err);
+    GridCoord cLast = stringToData<GridCoord>(lastValidCoord, SerialMessageID::ROBOT_LAST_SHOT_COORDS, err);
     assert(!err && cLast.y == (kValidRows[kGridSize - 1] - 'A') && cLast.x == String(kValidColumns[kGridSize - 1]).toInt() - 1);
 
-    // Invalid coords (String & Coord)
+    // Invalid coords (String & GridCoord)
     assert(stringToData<String>("", SerialMessageID::PLAYER_LAST_SHOT_COORDS, err) == "" && err);
     assert(stringToData<String>("A", SerialMessageID::PLAYER_LAST_SHOT_COORDS, err) == "" && err);
     assert(stringToData<String>("A10", SerialMessageID::PLAYER_LAST_SHOT_COORDS, err) == "" && err);
     assert(stringToData<String>("??", SerialMessageID::ROBOT_LAST_SHOT_COORDS, err) == "" && err);
 
-    stringToData<Coord>("", SerialMessageID::PLAYER_LAST_SHOT_COORDS, err);
+    stringToData<GridCoord>("", SerialMessageID::PLAYER_LAST_SHOT_COORDS, err);
     assert(err);
-    stringToData<Coord>("Z9", SerialMessageID::ROBOT_LAST_SHOT_COORDS, err);
+    stringToData<GridCoord>("Z9", SerialMessageID::ROBOT_LAST_SHOT_COORDS, err);
     assert(err);
 
     String swappedCoord = String(kValidColumns[0]) + kValidRows[0];
     if (swappedCoord != validCoord) {
         assert(stringToData<String>(swappedCoord, SerialMessageID::ROBOT_LAST_SHOT_COORDS, err) == "" && err);
-        stringToData<Coord>(swappedCoord, SerialMessageID::ROBOT_LAST_SHOT_COORDS, err);
+        stringToData<GridCoord>(swappedCoord, SerialMessageID::ROBOT_LAST_SHOT_COORDS, err);
         assert(err);
     }
 
@@ -159,13 +159,13 @@ void runDataToStringTests() {
     assert(dataToString(GameWinner::PLAYER, SerialMessageID::GAME_WINNER) == "1");
     assert(dataToString(GameWinner::ROBOT, SerialMessageID::GAME_WINNER) == "2");
 
-    // 3. ROBOT_LAST_SHOT_COORDS & PLAYER_LAST_SHOT_COORDS (String & Coord)
+    // 3. ROBOT_LAST_SHOT_COORDS & PLAYER_LAST_SHOT_COORDS (String & GridCoord)
     assert(dataToString(String("A1"), SerialMessageID::PLAYER_LAST_SHOT_COORDS) == "A1");
     assert(dataToString(String("C4"), SerialMessageID::ROBOT_LAST_SHOT_COORDS) == "C4");
 
-    Coord c1{0, 0}; // x=0, y=0 -> "A1"
+    GridCoord c1{0, 0}; // x=0, y=0 -> "A1"
     assert(dataToString(c1, SerialMessageID::PLAYER_LAST_SHOT_COORDS) == "A1");
-    Coord c2{3, 2}; // x=3, y=2 -> "C4"
+    GridCoord c2{3, 2}; // x=3, y=2 -> "C4"
     assert(dataToString(c2, SerialMessageID::ROBOT_LAST_SHOT_COORDS) == "C4");
 
     // 4. PLAYER_GRID (String & int (*)[kGridSize])

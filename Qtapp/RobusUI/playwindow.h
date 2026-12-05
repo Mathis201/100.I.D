@@ -8,11 +8,13 @@
 #include <QLowEnergyController>
 #include <QLowEnergyService>
 #include "attackdialog.h"
+#include "robotdialog.h"
 
 
 class DeviceHandler;
 class GameOver;
 class MainWindow;
+class RobotDialog;
 
 namespace Ui {
 class PlayWindow;
@@ -60,6 +62,9 @@ private:
     DeviceHandler *m_bleHandler = nullptr;
     GameOver *m_gameover = nullptr;
     AttackDialog *attackDialog = nullptr;
+
+    void resultRobot(int resultRobot);
+    void resultPlayer(int resultAttack);
 };
 
 #endif // PLAYWINDOW_H

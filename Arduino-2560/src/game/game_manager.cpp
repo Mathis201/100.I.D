@@ -53,23 +53,23 @@ void setPlayerCreatedGrid(int newPlayerGrid[kGridSize][kGridSize]) {
     }
 }
 
-Coord getNextRobotShot() {
+GridCoord getNextRobotShot() {
     return effectuer_prochain_coup(robotAttacksGrid, playerCreatedGrid, robotAlgorithmState, robotAlgorithmStrength);
 }
 
-ShotResult registerRobotShot(Coord robotShot) {
-    ShotResult resultat = evaluer_coup(robotShot, playerCreatedGrid,robotAttacksGrid);
+ShotResult registerRobotShot(GridCoord robotShot) {
+    ShotResult resultat = evaluer_coup(robotShot, playerCreatedGrid, robotAttacksGrid);
 
     if (resultat == ShotResult::SINK) {
-    robotShipsSunk++;
-}
+        robotShipsSunk++;
+    }
 
     mettre_a_jour_stats_ordi(robotShot, resultat, robotAttacksGrid, robotAlgorithmState);
 
     return resultat;
 }
 
-void registerPlayerShot(Coord playerShot) {
+void registerPlayerShot(GridCoord playerShot) {
     lastPlayerShotResult = evaluer_coup(playerShot, robotGeneratedGrid, playerAttacksGrid);
 
     if (lastPlayerShotResult == ShotResult::SINK) {

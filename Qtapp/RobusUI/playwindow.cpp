@@ -54,12 +54,12 @@ void PlayWindow::setState(States s){
         qDebug() << "state robusTurn";
         break;
     case gameFinished:
-        if(!m_gameover)
-        {
-            m_gameover = new GameOver(m_bleHandler);
-        }
-        m_gameover->show();
-        this -> hide();
+        // if(!m_gameover)
+        // {
+        //     m_gameover = new GameOver(m_bleHandler);
+        // }
+        // m_gameover->show();
+        // this -> hide();
 
         break;
     }
@@ -112,7 +112,7 @@ void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value)
     else if (uuid == robotCoords) {
 
         lastRobotCoordsX = value.at(0) - 'A';
-        lastRobotCoordsY = value.at(1) - '0';
+        lastRobotCoordsY = (value.at(1) - '0') - 1;
         AreRobotShotcoordsReceived = true;
 
     }
@@ -143,11 +143,37 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
             ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Miss);
         }
         //spawn pop up
-        qDebug() << "yes";
+        resultPlayer(playerShotResult);
+        resultRobot(robotShotResult);
         AreRobotShotcoordsReceived = false;
         IsRobotShotResultReceived = false;
         IsPlayerShotResultReceived = false;
+        IsIsGamesFinishedReceived = false;
         setState(playerTurn);
     }
     else return;
+}
+
+void PlayWindow:: resultPlayer(int resultAttack)
+{
+    AttackDialog *Adialog = new AttackDialog(this);
+
+    Adialog -> setResultAttack(resultAttack, //COORDONNÉESJOUEUR);
+    Adialog -> setAttribute (Qt:: WA_DeleteOnClose);
+    Adialog -> setModal(true);
+    Adialog -> setFixedSize(500,300);
+    Adialog -> show();
+}
+
+void PlayWindow:: resultRobot(int resultRobot)
+{
+    RobotDialog *Rdialog = new RobotDialog(this);
+
+    QString coords = QChar('A' + lastRobotCoordsY - 1) + QString::number(lastRobotCoordsX);
+
+    Rdialog -> setResultRobot(resultRobot, coords);
+    Rdialog -> setAttribute (Qt:: WA_DeleteOnClose);
+    Rdialog -> setModal(true);
+    Rdialog -> setFixedSize(500,300);
+    Rdialog -> show();
 }

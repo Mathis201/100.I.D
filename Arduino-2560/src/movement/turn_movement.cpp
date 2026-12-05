@@ -32,7 +32,10 @@ static float rightPositionRef;
 static int movementTurnOffset = 0;
 static int movementForwardOffset = 0;
 
-void initTurnMovement(RobotOrientation robotOrientation, RobotOrientation wantedOrientation) {
+static RobotOrientation wantedOrientation;
+
+void initTurnMovement(RobotOrientation robotOrientation, RobotOrientation _wantedOrientation) {
+    wantedOrientation = _wantedOrientation;
     if (robotOrientation == wantedOrientation) {
         currentTurnState = TurnMovementState::FINISHED;
         return;
@@ -77,7 +80,7 @@ void updateTurnMovement() {
 
         updateMotorProfiles();
 
-        if (abs(getAngleSince(leftPositionRef, rightPositionRef)) >= abs(kTurnLineCheckThreshold * targetAngleDelta)) {
+        if (abs(getAngleSince(leftPositionRef, rightPositionRef)) >= abs(kTurnLineCheckThreshold * (float)targetAngleDelta)) {
             currentTurnState = TurnMovementState::FIND_LINE;
             Serial.println("Switch to find line");
         }
@@ -92,7 +95,6 @@ void updateTurnMovement() {
             (isLineDetectedLeft(targetLineColor) && movementForwardOffset < 0) ||  // turning towards right
             (isLineDetectedRight(targetLineColor) && movementForwardOffset > 0)) { // turning towards left
             Serial.println("Turn: line detected");
-            Serial.println(targetLineColor);
             stopMotors();
             currentTurnState = TurnMovementState::FINISHED;
         } else if (areProfilesDone()) {
@@ -127,4 +129,8 @@ void updateTurnMovement() {
 
 bool isTurnMovementDone() {
     return currentTurnState == TurnMovementState::FINISHED;
+}
+
+RobotOrientation getTurnMovementEndOrientation() {
+    return wantedOrientation;
 }

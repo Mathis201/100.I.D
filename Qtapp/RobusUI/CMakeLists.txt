@@ -20,6 +20,7 @@ qt_add_executable(RobusUI
     attackdialog.h attackdialog.cpp attackdialog.ui
     gameover.h gameover.cpp gameover.ui
     ressources.qrc
+    robotdialog.h robotdialog.cpp robotdialog.ui
 
 
 )
