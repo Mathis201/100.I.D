@@ -19,7 +19,7 @@ public:
     explicit RobotDialog(PlayWindow *playWin, DeviceHandler *ble, int winner,QWidget *parent = nullptr);
     ~RobotDialog();
 
-    void setResultRobot(int robResult);
+    void setResultRobot(int robResult, QString robcoords);
 
 private:
     Ui::RobotDialog *ui;

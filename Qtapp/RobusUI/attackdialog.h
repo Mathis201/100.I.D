@@ -19,7 +19,7 @@ public:
     explicit AttackDialog(PlayWindow *playWin, DeviceHandler *ble, int winner, QWidget *parent = nullptr);
     ~AttackDialog();
 
-    void setResultAttack(int attResult);
+    void setResultAttack(int attResult, QString attcoords);
 
 private:
     Ui::AttackDialog *ui;

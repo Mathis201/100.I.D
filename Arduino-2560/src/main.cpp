@@ -131,7 +131,7 @@ void loop() {
         requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
         requestSendMessage("0", SerialMessageID::GAME_WINNER);
 
-        resetGridPosition(Position{{0, 0}, RobotOrientation::Y_NEGATIVE});
+        resetGridPosition(Position{{-1, 7}, RobotOrientation::Y_NEGATIVE});
 
         // switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
 
@@ -219,15 +219,8 @@ void loop() {
 
         updateGridNavigation();
 
-        if (isAtPinTarget()) {
-
-            if (isGoingToOrigin) {
-                switchRobotState(GAME_OVER);
-            } else {
-                requestPinDropPosition(GridCoord{0, 0});
-                isGoingToOrigin = true;
-                delay(2000);
-            }
+        if (isGridMovementFinished()) {
+            switchRobotState(GAME_OVER);
         }
 
         break;

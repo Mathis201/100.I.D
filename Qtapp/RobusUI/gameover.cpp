@@ -26,7 +26,7 @@ void GameOver::on_buttonRecommencer_clicked()
     if(!m_firstwindow){
         m_firstwindow = new firstwindow();
     }
-    m_firstwindow -> show();
+    m_firstwindow -> showFullScreen();
     this -> hide();
 
 }
@@ -36,10 +36,10 @@ void GameOver::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value){
         GameInfoService::GameWinnerCharacteristic::UUID));
 
     if(static_cast<quint8>(value.at(0)) == 1){ //player
-        ui->winner->setText("VICTOIRE, Félicitation !");
+        ui->labelResult->setText("VICTOIRE, Félicitation !");
     }
     else if(static_cast<quint8>(value.at(0)) == 2){ //robot
-        ui->winner->setText("DÉFAITE, Meilleure chance la prochaine fois !");
+        ui->labelResult->setText("DÉFAITE, Meilleure chance la prochaine fois !");
     }
 
 

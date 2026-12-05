@@ -38,8 +38,10 @@ void firstwindow::onPushButtonClicked()
     if (!mainWin){
         mainWin = new MainWindow(m_bleHandler);
     }
-    mainWin -> show();
+
+    mainWin -> showFullScreen();
     this -> hide();
+
 }
 
 void firstwindow::on_checkConnection_clicked()

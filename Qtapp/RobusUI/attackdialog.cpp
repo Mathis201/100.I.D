@@ -27,8 +27,10 @@ AttackDialog::~AttackDialog()
     }
 }
 
-void AttackDialog::setResultAttack(int attResult)
+void AttackDialog::setResultAttack(int attResult, QString attcoords)
 {
+    ui->coordsLabelPlayer->setText(attcoords);
+
     switch (attResult)
     {
     case 0:

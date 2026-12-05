@@ -27,8 +27,9 @@ RobotDialog::~RobotDialog()
     }
 }
 
-void RobotDialog::setResultRobot(int robResult)
+void RobotDialog::setResultRobot(int robResult, QString robcoords)
 {
+    ui->coordsRobotLabel->setText(robcoords);
     switch (robResult)
     {
     case 0:
