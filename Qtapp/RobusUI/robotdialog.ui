@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>400</width>
-    <height>300</height>
+    <height>200</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -16,8 +16,8 @@
   <widget class="QPushButton" name="robotAttackOk">
    <property name="geometry">
     <rect>
-     <x>290</x>
-     <y>230</y>
+     <x>280</x>
+     <y>140</y>
      <width>100</width>
      <height>32</height>
     </rect>
@@ -46,11 +46,11 @@ li.checked::marker { content: &quot;\2612&quot;; }
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Attaque du Robot&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
   </widget>
-  <widget class="QLabel" name="resultLabelRobot">
+  <widget class="QLabel" name="robotAttackLabel">
    <property name="geometry">
     <rect>
-     <x>50</x>
-     <y>210</y>
+     <x>20</x>
+     <y>120</y>
      <width>58</width>
      <height>16</height>
     </rect>
@@ -62,9 +62,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
   <widget class="QLabel" name="coordsRobotLabel">
    <property name="geometry">
     <rect>
-     <x>40</x>
-     <y>150</y>
-     <width>58</width>
+     <x>20</x>
+     <y>100</y>
+     <width>91</width>
      <height>16</height>
     </rect>
    </property>
