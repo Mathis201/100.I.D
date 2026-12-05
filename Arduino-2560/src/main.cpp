@@ -50,28 +50,26 @@ void switchRobotState(RobotState newState) {
 
 void setup() {
     BoardInit();
-    Serial2.begin(9600);
+    Serial1.begin(9600);
     srand(analogRead(A0));
 
     audio_init(15);
     initLineSensor();
     initServo();
-    initSerialManager(Serial2);
+    initSerialManager(Serial1);
 
     switchRobotState(WAIT_FOR_NEXT_GAME);
 }
 
 void loop() {
-//     if (ROBUS_IsBumper(LEFT)) {
-//         while (true) {
-//             Follow_line();
-//         }
-//     }
-//     if (ROBUS_IsBumper(RIGHT)) {
-//         while (true) {
-//             Follow_line();
-//         }
-//     }
+
+    // TODO : always check for new game
+
+    // if (ROBUS_IsBumper(LEFT)) {
+    //     while (true) {
+    //         Follow_line(white);
+    //     }
+    // }
 
     // if (ROBUS_IsBumper(LEFT)) {
     //     sendPlateToPosition(PlatePosition::MIDDLE);
@@ -166,11 +164,14 @@ void loop() {
                     Serial.println(String(F("DEBUG updated player grid")));
                     setPlayerCreatedGrid(playerGrid);
                     receivedGrid = true;
+                    debugPrintGrid(playerGrid);
+
                 }
             }
         }
 
         if (receivedGrid && receivedAlgorithmStrength) {
+            debugPrintRobotGrid();
             switchRobotState(WAIT_FOR_PLAYER_SHOT);
         }
 
