@@ -147,6 +147,7 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
         AreRobotShotcoordsReceived = false;
         IsRobotShotResultReceived = false;
         IsPlayerShotResultReceived = false;
+        IsIsGamesFinishedReceived = false;
         setState(playerTurn);
     }
     else return;
