@@ -1,6 +1,6 @@
+#include "game/game_manager.h"
+#include "game/placer_bateau_aleatoirement.h"
 #include "game_defs.h"
-#include "game_manager.h"
-#include "placer_bateau_aleatoirement.h"
 #include <Arduino.h>
 
 const AlgorithmStrength TEST_MODE = AlgorithmStrength::NORMAL; // algo to test

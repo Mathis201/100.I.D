@@ -7,8 +7,7 @@
 #include "sensors/line_follower.h"
 #include "serial_manager.h"
 #include "string_data_helper.h"
-#include <Grille-Position/PID_follow_line.h>
-#include <Grille-Position/Position_Grille.h>
+#include "tests/grid_nav_tests.h"
 #include <LibRobus.h>
 #include <MINI_MP3/audio.h>
 
@@ -128,7 +127,7 @@ void loop() {
         requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
         requestSendMessage("0", SerialMessageID::GAME_WINNER);
 
-        resetGridPosition(Position{{-1, 7}, RobotOrientation::Y_NEGATIVE});
+        resetGridPosition(Position{{8, 7}, RobotOrientation::Y_NEGATIVE});
 
         switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
 
@@ -221,31 +220,26 @@ void loop() {
     }
 
     case MOVE_TO_PLAYER_SHOT: {
-        // Serial.print("Go to position: ");
-        // Serial.print(currentPlayerShot.x);
-        // Serial.print(", ");
-        // Serial.println(currentPlayerShot.y);
-
         updateGridNavigation();
 
         if (timerRunning && millis() >= targetTime) {
             sendPlateToPosition(PlatePosition::MIDDLE);
             timerRunning = false;
-}
+        }
 
         if (!pinLoaded && millis() >= targetTime) {
-                pinLoaded = true;
-            }
+            pinLoaded = true;
+        }
 
-            if (isGridMovementFinished() && pinLoaded) {
+        if (isGridMovementFinished() && pinLoaded) {
 
-                switchRobotState(REGISTER_PLAYER_SHOT);
+            switchRobotState(REGISTER_PLAYER_SHOT);
 
                 targetTime = millis() + puckGateMovementDelay;
                 timerRunning = true;
             }
 
-            break;
+        break;
     }
 
     case REGISTER_PLAYER_SHOT: {
@@ -253,12 +247,12 @@ void loop() {
         if (timerRunning) {
             if (millis() >= targetTime) {
 
-        if (!gateOpened) {
-            sendGateToPosition(GatePosition::OPEN);
-            gateOpened = true;
-            targetTime = millis() + puckGateMovementDelay;
+                if (!gateOpened) {
+                    sendGateToPosition(GatePosition::OPEN);
+                    gateOpened = true;
+                    targetTime = millis() + puckGateMovementDelay;
 
-                switch (currentPlayerShotResult) {
+                    switch (currentPlayerShotResult) {
                     case ShotResult::MISS:
                         audio_jouer(Rate);
                         break;
@@ -273,9 +267,9 @@ void loop() {
 
                     default:
                         break;
-            }
-        }
-                
+                    }
+                }
+
                 else {
                     sendGateToPosition(GatePosition::CLOSE);
                     gateOpened = false;
@@ -295,7 +289,7 @@ void loop() {
         }
 
         break;
-}
+    }
 
     case MANAGE_ROBOT_SHOT: {
 
