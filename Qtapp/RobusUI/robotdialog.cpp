@@ -23,7 +23,7 @@ RobotDialog::~RobotDialog()
         if (!GOwindow){
             GOwindow = new GameOver(playWin, m_bleHandler);
         }
-        GOwindow -> show();
+        GOwindow -> showMaximized();
     }
 }
 

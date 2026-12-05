@@ -64,7 +64,7 @@ private:
     AttackDialog *attackDialog = nullptr;
 
     void resultRobot(int resultRobot);
-    void resultPlayer(int resultAttack);
+    void resultPlayer(int resultAttack, QString playerAttacks);
 };
 
 #endif // PLAYWINDOW_H

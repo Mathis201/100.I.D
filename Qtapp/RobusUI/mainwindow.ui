@@ -82,8 +82,8 @@
    <widget class="QLabel" name="Invalide">
     <property name="geometry">
      <rect>
-      <x>70</x>
-      <y>290</y>
+      <x>30</x>
+      <y>190</y>
       <width>221</width>
       <height>16</height>
      </rect>

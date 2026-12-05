@@ -134,5 +134,12 @@ bool DeviceHandler::getConnection(){
     return isDeviceConnected;
 }
 
+void DeviceHandler::disconnectDevice()
+{
+    if (!m_control) return;
+
+    m_control->disconnectFromDevice();
+}
+
 
 
