@@ -145,7 +145,7 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
         if(winner == 2 or winner == 0){
             resultRobot(robotShotResult);
         }
-        resultPlayer(playerShotResult);
+        resultPlayer(playerShotResult,playerAttacks);
 
         AreRobotShotcoordsReceived = false;
         IsRobotShotResultReceived = false;
@@ -156,10 +156,12 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
     else return;
 }
 
-void PlayWindow:: resultPlayer(int resultAttack)
+
+
+void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
 {
     AttackDialog *Adialog = new AttackDialog(this, m_bleHandler, winner,this);
-    Adialog -> setResultAttack(resultAttack);
+    Adialog -> setResultAttack(resultAttack, playerAttacks.right(2));
     Adialog -> setAttribute (Qt:: WA_DeleteOnClose);
     Adialog -> setModal(true);
     Adialog -> setFixedSize(500,300);
