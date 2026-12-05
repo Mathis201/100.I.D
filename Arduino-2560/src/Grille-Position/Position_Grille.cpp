@@ -400,7 +400,7 @@ void In_Get_Angle() {
 
     if (is_horizontal_detected() || is_vertical_detected()) {
 
-        if (Next_Step = Advance_Next_Case) {
+        if (Next_Step == Advance_Next_Case) {
             Action = Advance_Next_Case;
         } else {
             Action = Follow_line_straight;
