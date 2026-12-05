@@ -24,14 +24,14 @@ unsigned long Now = millis();
 
 constexpr float maxOutput = 0.45;
 
-void Follow_line(int Vitesse_P_N) {
+void Follow_line() {
     Capteurs Valeurs = Binary_Conversion();
 
     Capteurs_Left = Valeurs.C_Left;
     Capteurs_Middle = Valeurs.C_Middle;
     Capteurs_Right = Valeurs.C_Right;
 
-    follow_line_calc(Vitesse_P_N);
+    follow_line_calc();
 
     Last_Time = Now;
     First = false;
@@ -61,11 +61,12 @@ float Motor_Calc() {
     return (Live_Error * KP_N + Deriv * KD_N);
 }
 
-void follow_line_calc(int Vitesse_P_N) {
+void follow_line_calc() {
 
     if (Capteurs_Left > .8 && Capteurs_Right > .8) {
-        MOTOR_SetSpeed(RIGHT, base_speed);
-        MOTOR_SetSpeed(LEFT, base_speed);
+
+            MOTOR_SetSpeed(RIGHT, base_speed);
+            MOTOR_SetSpeed(LEFT, base_speed);
     }
 
     else if (Capteurs_Left < Capteurs_Right) {
@@ -73,16 +74,8 @@ void follow_line_calc(int Vitesse_P_N) {
 
         Deriv_Calc_PID();
 
-        if (Vitesse_P_N == Avance)
-        {
-            MOTOR_SetSpeed(LEFT, constrain(base_speed + Motor_Calc(), -maxOutput, maxOutput));
-            MOTOR_SetSpeed(RIGHT, constrain(base_speed - Motor_Calc(), -maxOutput, maxOutput));
-        }
-        else if (Vitesse_P_N == Recule)
-        {
-            MOTOR_SetSpeed(LEFT, constrain(-base_speed - Motor_Calc(), -maxOutput, maxOutput));
-            MOTOR_SetSpeed(RIGHT, constrain(-base_speed + Motor_Calc(), -maxOutput, maxOutput));
-        }
+        MOTOR_SetSpeed(LEFT, constrain(base_speed + Motor_Calc(), -maxOutput, maxOutput));
+        MOTOR_SetSpeed(RIGHT, constrain(base_speed - Motor_Calc(), -maxOutput, maxOutput));
         
         Past_Error = Live_Error;
     }
@@ -91,22 +84,18 @@ void follow_line_calc(int Vitesse_P_N) {
         Live_Error_Calc(LEFT);
 
         Deriv_Calc_PID();
-        if (Vitesse_P_N == Avance)
-        {
-            MOTOR_SetSpeed(LEFT, constrain(base_speed - Motor_Calc(), -maxOutput, maxOutput));
-            MOTOR_SetSpeed(RIGHT, constrain(base_speed + Motor_Calc(), -maxOutput, maxOutput));
-        }
-        else if (Vitesse_P_N == Recule)
-        {
-            MOTOR_SetSpeed(LEFT, constrain(-base_speed + Motor_Calc(), -maxOutput, maxOutput));
-            MOTOR_SetSpeed(RIGHT, constrain(-base_speed - Motor_Calc(), -maxOutput, maxOutput));
-        }
+       
+        MOTOR_SetSpeed(LEFT, constrain(base_speed - Motor_Calc(), -maxOutput, maxOutput));
+        MOTOR_SetSpeed(RIGHT, constrain(base_speed + Motor_Calc(), -maxOutput, maxOutput));
+        
+        
         
         Past_Error = Live_Error;
     }
 
     else {
-        MOTOR_SetSpeed(RIGHT, base_speed);
-        MOTOR_SetSpeed(LEFT, base_speed);
+      
+            MOTOR_SetSpeed(RIGHT, base_speed);
+            MOTOR_SetSpeed(LEFT, base_speed);
     }
 }

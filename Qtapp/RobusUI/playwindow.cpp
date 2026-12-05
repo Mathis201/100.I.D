@@ -87,7 +87,7 @@ void PlayWindow::on_attaquer_clicked()
         playerAttacks += coords;
         qDebug() << playerAttacks;
         ui->Invalide->setText("");
-        m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::LastShotCoordsCharacteristic::UUID, coords.toUtf8()); //send player attack coords
+        m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::LastShotCoordsCharacteristic::UUID, coords.toUpper().toUtf8()); //send player attack coords
         setState(robusTurn);
     }
 }
@@ -110,8 +110,8 @@ void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value)
 
     else if (uuid == robotCoords) {
 
-        lastRobotCoordsX = value.at(0) - 'A';
-        lastRobotCoordsY = (value.at(1) - '0') - 1;
+        lastRobotCoordsX = (value.at(0) - 'A') + 1;
+        lastRobotCoordsY = (value.at(1) - '0');
         AreRobotShotcoordsReceived = true;
 
     }
