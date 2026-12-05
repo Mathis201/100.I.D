@@ -11,7 +11,7 @@ firstwindow::firstwindow(QWidget *parent)
 {
 
     ui->setupUi(this);
-    ui->ButtonStart->setEnabled(false);
+    //ui->ButtonStart->setEnabled(false);
     connect(ui->ButtonStart, &QPushButton::clicked, this, &firstwindow::onPushButtonClicked);
 
     m_bleHandler = new DeviceHandler(this);

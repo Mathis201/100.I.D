@@ -10,7 +10,7 @@ RobotDialog::RobotDialog(QWidget *parent)
 
     setFixedSize(800,500);
 
-    connect (ui->OkResultRobot, &QPushButton::clicked,this, &QDialog::accept);
+    connect (ui->robotAttackOk, &QPushButton::clicked,this, &QDialog::accept);
 }
 
 RobotDialog::~RobotDialog()
@@ -23,16 +23,16 @@ void RobotDialog::setResultRobot(int robResult)
     switch (robResult)
     {
     case 0:
-        ui->resultLabelRobot->setText("TOUCHÉ");
+        ui->robotAttackLabel->setText("TOUCHÉ");
         break;
     case 1:
-        ui->resultLabelRobot->setText("COULÉ");
+        ui->robotAttackLabel->setText("COULÉ");
         break;
     case 2:
-        ui->resultLabelRobot->setText("RATÉ");
+        ui->robotAttackLabel->setText("RATÉ");
         break;
     default:
-        ui->resultLabelRobot->setText("RÉSULTAT INCONNU");
+        ui->robotAttackLabel->setText("RÉSULTAT INCONNU");
         break;
     }
 

@@ -54,12 +54,12 @@ void PlayWindow::setState(States s){
         qDebug() << "state robusTurn";
         break;
     case gameFinished:
-        if(!m_gameover)
-        {
-            m_gameover = new GameOver(m_bleHandler);
-        }
-        m_gameover->show();
-        this -> hide();
+        // if(!m_gameover)
+        // {
+        //     m_gameover = new GameOver(m_bleHandler);
+        // }
+        // m_gameover->show();
+        // this -> hide();
 
         break;
     }
@@ -112,7 +112,7 @@ void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value)
     else if (uuid == robotCoords) {
 
         lastRobotCoordsX = value.at(0) - 'A';
-        lastRobotCoordsY = value.at(1) - '0';
+        lastRobotCoordsY = (value.at(1) - '0') - 1;
         AreRobotShotcoordsReceived = true;
 
     }
@@ -144,8 +144,7 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
         }
         //spawn pop up
         resultPlayer(playerShotResult);
-
-        qDebug() << "yes";
+        resultRobot(robotShotResult);
         AreRobotShotcoordsReceived = false;
         IsRobotShotResultReceived = false;
         IsPlayerShotResultReceived = false;
