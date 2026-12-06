@@ -15,14 +15,14 @@ float Capteurs_Left;
 float Capteurs_Middle;
 float Capteurs_Right;
 
-float base_speed = .25;
+float base_speed = .2;
 float ponderation = .4;
 float Live_Error = 0;
 float Deriv = 0;
 bool First = true;
 unsigned long Now = millis();
 
-constexpr float maxOutput = 0.45;
+constexpr float maxOutput = 0.5;
 
 void Follow_line() {
     Capteurs Valeurs = Binary_Conversion();
@@ -41,8 +41,7 @@ void Live_Error_Calc(int side) {
 
     if (side == RIGHT) {
         Live_Error = Capteurs_Right * ponderation + (1 - Capteurs_Middle);
-    } 
-    else if (side == LEFT) {
+    } else if (side == LEFT) {
         Live_Error = Capteurs_Left * ponderation + (1 - Capteurs_Middle);
     }
 }
@@ -65,8 +64,8 @@ void follow_line_calc() {
 
     if (Capteurs_Left > .8 && Capteurs_Right > .8) {
 
-            MOTOR_SetSpeed(RIGHT, base_speed);
-            MOTOR_SetSpeed(LEFT, base_speed);
+        MOTOR_SetSpeed(RIGHT, base_speed);
+        MOTOR_SetSpeed(LEFT, base_speed);
     }
 
     else if (Capteurs_Left < Capteurs_Right) {
@@ -76,7 +75,7 @@ void follow_line_calc() {
 
         MOTOR_SetSpeed(LEFT, constrain(base_speed + Motor_Calc(), -maxOutput, maxOutput));
         MOTOR_SetSpeed(RIGHT, constrain(base_speed - Motor_Calc(), -maxOutput, maxOutput));
-        
+
         Past_Error = Live_Error;
     }
 
@@ -84,18 +83,16 @@ void follow_line_calc() {
         Live_Error_Calc(LEFT);
 
         Deriv_Calc_PID();
-       
+
         MOTOR_SetSpeed(LEFT, constrain(base_speed - Motor_Calc(), -maxOutput, maxOutput));
         MOTOR_SetSpeed(RIGHT, constrain(base_speed + Motor_Calc(), -maxOutput, maxOutput));
-        
-        
-        
+
         Past_Error = Live_Error;
     }
 
     else {
-      
-            MOTOR_SetSpeed(RIGHT, base_speed);
-            MOTOR_SetSpeed(LEFT, base_speed);
+
+        MOTOR_SetSpeed(RIGHT, base_speed);
+        MOTOR_SetSpeed(LEFT, base_speed);
     }
 }

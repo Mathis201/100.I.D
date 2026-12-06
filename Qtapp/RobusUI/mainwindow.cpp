@@ -5,6 +5,7 @@
 #include "../../Shared/Messaging/ble_setup.h"
 #include "BoardWidget.h"
 #include "gameover.h"
+#include "firstwindow.h"
 
 using namespace std;
 
@@ -215,9 +216,11 @@ void MainWindow::onFinirGameClicked()
 {
     if(!m_gameover)
     {
-        //m_gameover = new GameOver(m_bleHandler);
+        firstwin = new firstwindow;
     }
-        m_gameover -> showMaximized();
-        this -> hide();
+    m_bleHandler->disconnectDevice();
+    firstwin -> showMaximized();
+    this -> hide();
+
 }
 

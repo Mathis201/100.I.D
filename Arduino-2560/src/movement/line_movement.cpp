@@ -22,7 +22,7 @@ void initLineMovement(GridCoord _currentCoords, GridCoord _wantedCoords, RobotOr
 };
 
 void updateLineMovement() {
-    Follow_line(Avance_Recule::Avance);
+    Follow_line();
 
     // if not the same line as before and line detected on left and right
     if (!isCrossingLine &&

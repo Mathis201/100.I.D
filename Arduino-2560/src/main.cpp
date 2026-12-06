@@ -11,10 +11,7 @@
 #include <LibRobus.h>
 #include <MINI_MP3/audio.h>
 
-#define OUTPUT_LED_PIN 53
-
 enum RobotState {
-    WAIT_FOR_NEXT_GAME,
     INITIAL_SETUP,
     WAIT_FOR_GRID_AND_ALGORITHM,
     WAIT_FOR_PLAYER_SHOT,
@@ -23,6 +20,12 @@ enum RobotState {
     MANAGE_ROBOT_SHOT,
     GAME_OVER,
 };
+
+constexpr int dropperMovementDelay = 1500;
+constexpr int puckGateMovementDelay = 1000;
+
+// TODO: validate robot start position
+constexpr Position robotStartPosition = Position{GridCoord{8, 7}, RobotOrientation::Y_NEGATIVE};
 
 RobotState currentRobotState;
 
@@ -33,10 +36,6 @@ unsigned long targetTime = 0;
 bool timerRunning = false;
 bool gateOpened = false;
 bool pinLoaded = false;
-constexpr int dropperMovementDelay = 1500;
-constexpr int puckGateMovementDelay = 1000;
-
-bool isGoingToOrigin = false;
 
 GridCoord currentPlayerShot;
 ShotResult currentPlayerShotResult;
@@ -58,12 +57,30 @@ void setup() {
     initServo();
     initSerialManager(Serial1);
 
-    switchRobotState(WAIT_FOR_NEXT_GAME);
+    requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
+
+    switchRobotState(GAME_OVER);
 }
 
 void loop() {
+    // wait for next game serial message
+    bool isNewMessage;
+    String stringRequestGame = getMessage(SerialMessageID::IS_NEW_GAME_REQUESTED, isNewMessage);
+    if (isNewMessage) {
+        bool error;
+        auto gameRequested = stringToData<bool>(stringRequestGame, SerialMessageID::IS_NEW_GAME_REQUESTED, error);
+        if (!error) {
+            Serial.println(String(F("DEBUG received game request: ")) + (int)gameRequested);
 
-    // TODO : always check for new game
+            if (gameRequested) {
+                switchRobotState(INITIAL_SETUP);
+            }
+        }
+    }
+
+    if (ROBUS_IsBumper(LEFT)) {
+        resetGridPosition(robotStartPosition);
+    }
 
     // if (ROBUS_IsBumper(LEFT)) {
     //     while (true) {
@@ -102,24 +119,6 @@ void loop() {
     // }
 
     switch (currentRobotState) {
-    case WAIT_FOR_NEXT_GAME: {
-        // wait for next game serial message
-        bool isNewMessage;
-        String stringRequestGame = getMessage(SerialMessageID::IS_NEW_GAME_REQUESTED, isNewMessage);
-        if (isNewMessage) {
-            bool error;
-            auto gameRequested = stringToData<bool>(stringRequestGame, SerialMessageID::IS_NEW_GAME_REQUESTED, error);
-            if (!error) {
-                Serial.println(String(F("DEBUG received game request: ")) + (int)gameRequested);
-
-                if (gameRequested) {
-                    switchRobotState(INITIAL_SETUP);
-                }
-            }
-        }
-        break;
-    }
-
     case INITIAL_SETUP: {
         resetGameManager();
         receivedGrid = false;
@@ -128,15 +127,10 @@ void loop() {
         pinLoaded = false;
         timerRunning = false;
         requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
-        requestSendMessage("0", SerialMessageID::GAME_WINNER);
 
-        resetGridPosition(Position{{8, 7}, RobotOrientation::Y_NEGATIVE});
+        resetGridPosition(robotStartPosition);
 
         switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
-
-        // for movement tests
-        // requestPinDropPosition(GridCoord{2, 2});
-        // switchRobotState(WAIT_FOR_PLAYER_SHOT);
         break;
     }
 
@@ -165,7 +159,6 @@ void loop() {
                     setPlayerCreatedGrid(playerGrid);
                     receivedGrid = true;
                     debugPrintGrid(playerGrid);
-
                 }
             }
         }
@@ -241,15 +234,14 @@ void loop() {
 
             switchRobotState(REGISTER_PLAYER_SHOT);
 
-                targetTime = millis() + puckGateMovementDelay;
-                timerRunning = true;
-            }
+            targetTime = millis() + puckGateMovementDelay;
+            timerRunning = true;
+        }
 
         break;
     }
 
     case REGISTER_PLAYER_SHOT: {
-
         if (timerRunning) {
             if (millis() >= targetTime) {
 
@@ -286,6 +278,10 @@ void loop() {
 
                     if (winner != GameWinner::NONE) {
                         requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER), SerialMessageID::GAME_WINNER);
+                        // garbage data to trigger notifications on app
+                        requestSendMessage(dataToString(GridCoord{0, 0}, SerialMessageID::ROBOT_LAST_SHOT_COORDS), SerialMessageID::ROBOT_LAST_SHOT_COORDS);
+                        requestSendMessage(dataToString(ShotResult::MISS, SerialMessageID::ROBOT_LAST_SHOT_RESULT), SerialMessageID::ROBOT_LAST_SHOT_RESULT);
+
                         switchRobotState(GAME_OVER);
                     } else {
                         switchRobotState(MANAGE_ROBOT_SHOT);
@@ -298,33 +294,28 @@ void loop() {
     }
 
     case MANAGE_ROBOT_SHOT: {
-
         GridCoord robotShot = getNextRobotShot();
-
         ShotResult result = registerRobotShot(robotShot);
 
         requestSendMessage(dataToString(robotShot, SerialMessageID::ROBOT_LAST_SHOT_COORDS), SerialMessageID::ROBOT_LAST_SHOT_COORDS);
-
         requestSendMessage(dataToString(result, SerialMessageID::ROBOT_LAST_SHOT_RESULT), SerialMessageID::ROBOT_LAST_SHOT_RESULT);
 
         GameWinner winner = getGameWinner();
 
-        if (winner != GameWinner::NONE) {
-            requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER), SerialMessageID::GAME_WINNER);
+        // need to send game winner whether robot wins or not
+        requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER), SerialMessageID::GAME_WINNER);
 
+        if (winner != GameWinner::NONE) {
             switchRobotState(GAME_OVER);
         } else {
-            requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER), SerialMessageID::GAME_WINNER);
             requestLeaveGrid();
             switchRobotState(WAIT_FOR_PLAYER_SHOT);
         }
         break;
     }
-        // requestSendMessage("1", SerialMessageID::IS_NEW_GAME_REQUESTED);
 
     case GAME_OVER: {
-        switchRobotState(WAIT_FOR_NEXT_GAME);
-        // send {-1, -1} to app after game over
+        // TODO: send robot to initial spot
         break;
     }
 
