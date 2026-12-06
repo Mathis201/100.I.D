@@ -149,7 +149,7 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
         }
         else if (robotShotResult == 1){
             PlayerBoatsRemaining--;
-
+            ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Hit);
             ui->playerBoatsLabel->setText("Bateaux restants du joueur : " + QString::number(PlayerBoatsRemaining));
         }
         else if (robotShotResult == 2){
