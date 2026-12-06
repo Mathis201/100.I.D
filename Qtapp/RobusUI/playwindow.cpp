@@ -184,7 +184,7 @@ void PlayWindow:: resultRobot(int resultRobot)
 {
     RobotDialog *Rdialog = new RobotDialog(this, m_bleHandler,winner, this);
 
-    QString coords = QChar('A' + lastRobotCoordsY ) + QString::number(lastRobotCoordsX + 1);
+    QString coords = QString(QChar('A' + lastRobotCoordsX)) + QString::number(lastRobotCoordsY+1);
 
     Rdialog -> setResultRobot(resultRobot, coords);
     Rdialog -> setAttribute (Qt:: WA_DeleteOnClose);
