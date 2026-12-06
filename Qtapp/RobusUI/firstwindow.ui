@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>900</width>
-    <height>601</height>
+    <height>777</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -15,7 +15,9 @@
   </property>
   <property name="styleSheet">
    <string notr="true">#firstwindow {
-    background-color: #0B1D35;
+    background-image: url(:/Simon/Images_App/Simon.png);
+    background-position: center;
+    background-repeat: no-repeat;
 }</string>
   </property>
   <layout class="QHBoxLayout" name="horizontalLayout_2">

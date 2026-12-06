@@ -12,7 +12,8 @@ firstwindow::firstwindow(QWidget *parent)
 
     ui->setupUi(this);
     this->setAttribute(Qt::WA_StyledBackground, true);
-    ui->ButtonStart->setEnabled(false);
+    // qDebug() << !QPixmap(":/Simon/Images_App/Simon.png").isNull();
+    ui->ButtonStart->setEnabled(true);
     connect(ui->ButtonStart, &QPushButton::clicked, this, &firstwindow::onPushButtonClicked);
 
     m_bleHandler = new DeviceHandler(this);
