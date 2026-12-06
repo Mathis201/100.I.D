@@ -112,7 +112,7 @@ void dropFromRightToOppositeAndLeave() {
 }
 
 void runGridNavTests() {
-    // turn90Test();
+    turn90Test();
     // turn180Test();
     // turn270Test();
 
@@ -123,5 +123,5 @@ void runGridNavTests() {
     // leaveGridToLeftTopTest();
 
     // dropFromLeftToOppositeAndLeave();
-    dropFromRightToOppositeAndLeave();
+    // dropFromRightToOppositeAndLeave();
 }

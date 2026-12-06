@@ -15,9 +15,11 @@ constexpr static float Noir_Middle = 750;
 
 // constexpr static float Blanc_Right = 400;
 constexpr static float Bleu_Right = 50;
-constexpr static float Noir_Right = 275;
+constexpr static float Noir_Right = 350;
 
-constexpr static float kBlackDetectedThreshold = 0.45;
+constexpr static float kLeftBlackDetectedThreshold = 0.35;
+constexpr static float kMiddleBlackDetectedThreshold = 0.35;
+constexpr static float kRightBlackDetectedThreshold = 0.175;
 
 constexpr static int kSuccessiveValuesNeeded = 2;
 
@@ -54,23 +56,9 @@ Capteurs Binary_Conversion() {
     int Dif_Middle = V_Middle - Bleu_Middle;
     int Dif_Right = V_Right - Bleu_Right;
 
-    // if (V_Left <= Bleu_Left) {
-    //     Left = constrain((Dif_Left) / (Bleu_Left - Blanc_Left), -1, 1);
-    // } else if (V_Left > Bleu_Left) {
     Left = constrain((Dif_Left) / (Noir_Left - Bleu_Left), 0, 1);
-    // }
-
-    // if (V_Middle <= Bleu_Middle) {
-    // Middle = constrain((Dif_Middle) / (Bleu_Middle - Blanc_Middle), -1, 1);
-    // } else if (V_Middle > Bleu_Middle) {
     Middle = constrain((Dif_Middle) / (Noir_Middle - Bleu_Middle), 0, 1);
-    // }
-
-    // if (V_Right <= Bleu_Right) {
-    // Right = constrain((Dif_Right) / (Bleu_Right - Blanc_Right), -1, 1);
-    // } else if (V_Right > Bleu_Right) {
     Right = constrain((Dif_Right) / (Noir_Right - Bleu_Right), 0, 1);
-    // }
 
     Valeurs.C_Left = Left;
     Valeurs.C_Middle = Middle;
@@ -79,21 +67,10 @@ Capteurs Binary_Conversion() {
     return Valeurs;
 }
 
-ton getTonSeen(float percentage) {
-    if (percentage >= kBlackDetectedThreshold) {
-        return ton::black;
-    }
-    // if (percentage <= kWhiteDetectedThreshold) {
-    //     return ton::white;
-    // }
-
-    return ton::none;
-}
-
 void updateLineFollower() {
     Capteurs values = Binary_Conversion();
 
-    ton newLeft = getTonSeen(values.C_Left);
+    ton newLeft = values.C_Left >= kLeftBlackDetectedThreshold ? ton::black : ton::none;
     if (newLeft == lastLeftSeen) {
         currentLeftSeenCount += 1;
         if (currentLeftSeenCount >= kSuccessiveValuesNeeded) {
@@ -104,7 +81,7 @@ void updateLineFollower() {
     }
     lastLeftSeen = newLeft;
 
-    ton newMiddle = getTonSeen(values.C_Middle);
+    ton newMiddle = values.C_Middle >= kMiddleBlackDetectedThreshold ? ton::black : ton::none;
     if (newMiddle == lastMiddleSeen) {
         currentMiddleSeenCount += 1;
         if (currentMiddleSeenCount >= kSuccessiveValuesNeeded) {
@@ -115,7 +92,7 @@ void updateLineFollower() {
     }
     lastMiddleSeen = newMiddle;
 
-    ton newRight = getTonSeen(values.C_Right);
+    ton newRight = values.C_Right >= kRightBlackDetectedThreshold ? ton::black : ton::none;
     if (newRight == lastRightSeen) {
         currentRightSeenCount += 1;
         if (currentRightSeenCount >= kSuccessiveValuesNeeded) {

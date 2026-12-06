@@ -1,4 +1,4 @@
-
+// ##5-0011000022000000003330004444000055555000000000000000000000000000
 #include "game/game_manager.h"
 #include "game_defs.h"
 #include "grid/grid_navigation.h"
@@ -55,7 +55,7 @@ void setup() {
     audio_init(15);
     initLineSensor();
     initServo();
-    initSerialManager(Serial1);
+    initSerialManager(Serial);
 
     requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
 
@@ -117,6 +117,10 @@ void loop() {
     // if (ROBUS_IsBumper(RIGHT) && (currentRobotState != INITIAL_SETUP && currentRobotState != MOVE_TO_PLAYER_SHOT)) {
     //     switchRobotState(INITIAL_SETUP);
     // }
+
+    if (ROBUS_IsBumper(RIGHT)) {
+        runGridNavTests();
+    }
 
     switch (currentRobotState) {
     case INITIAL_SETUP: {
@@ -236,6 +240,7 @@ void loop() {
 
             targetTime = millis() + puckGateMovementDelay;
             timerRunning = true;
+            gateOpened = false;
         }
 
         break;
