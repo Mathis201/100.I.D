@@ -147,6 +147,11 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
         if (robotShotResult == 0){ //update grid coté app
             ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Hit);
         }
+        else if (robotShotResult == 1){
+            PlayerBoatsRemaining--;
+
+            ui->playerBoatsLabel->setText("Bateaux restants du joueur : " + QString::number(PlayerBoatsRemaining));
+        }
         else if (robotShotResult == 2){
             ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Miss);
         }

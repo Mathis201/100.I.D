@@ -65,6 +65,9 @@ private:
 
     void resultRobot(int resultRobot);
     void resultPlayer(int resultAttack, QString playerAttacks);
+
+    int PlayerBoatsRemaining = 5;
+    int RobotBoatsRemaining = 5;
 };
 
 #endif // PLAYWINDOW_H

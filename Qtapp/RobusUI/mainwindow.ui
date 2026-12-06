@@ -49,12 +49,12 @@ QPushButton:pressed {
     background-color: #045278;
 }
 
-QPushButton:disabled {
+ QPushButton:disabled {
     background-color: #292F36;
     color: #64748B;
 }
 
-QComboBox {
+ QComboBox{
     background-color: #343E49;
     color: #FFFFFF;
     border: 1px solid #526170;
@@ -63,7 +63,7 @@ QComboBox {
     padding-right: 30px;
 }
 
-QComboBox QAbstractItemView {
+ QComboBox QAbstractItemView {
     background-color: #343E49;
     color: #FFFFFF;
     selection-background-color: #045278;

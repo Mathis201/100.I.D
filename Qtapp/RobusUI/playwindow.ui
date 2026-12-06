@@ -18,7 +18,7 @@
 	background-color: #181818
 }
 
-QTextBrowser {
+QTextBrowser #playwindow{
     background-color: transparent;
     color: #94A3B8;
     border: none;
@@ -46,9 +46,6 @@ QLineEdit, QTextEdit, QPlainTextEdit {
     padding: 10px;
 }
 
-QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus {
-    border: 2px solid #38BDF8;
-}
 
 
 </string>
@@ -153,6 +150,20 @@ QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus {
           </widget>
          </item>
         </layout>
+       </item>
+       <item>
+        <widget class="QLabel" name="playerBoatsLabel">
+         <property name="text">
+          <string>Bateaux restants du joueur: </string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="robotBoatsLabel">
+         <property name="text">
+          <string>Bateaux restants du robot:</string>
+         </property>
+        </widget>
        </item>
        <item>
         <spacer name="verticalSpacer">

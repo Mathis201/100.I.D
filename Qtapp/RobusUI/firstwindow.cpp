@@ -13,11 +13,11 @@ firstwindow::firstwindow(QWidget *parent)
     ui->setupUi(this);
     this->setAttribute(Qt::WA_StyledBackground, true);
     // qDebug() << !QPixmap(":/Simon/Images_App/Simon.png").isNull();
-    ui->ButtonStart->setEnabled(true);
+    ui->ButtonStart->setEnabled(false);
     connect(ui->ButtonStart, &QPushButton::clicked, this, &firstwindow::onPushButtonClicked);
 
     m_bleHandler = new DeviceHandler(this);
-    //m_bleHandler->startScan();
+    m_bleHandler->startScan();
     connect(m_bleHandler, &DeviceHandler::ready, this, [this]() {
         m_bleHandler->subscribe(RobotInfoService::UUID,
                                 RobotInfoService::LastShotCoordsCharacteristic::UUID); //int 0-7,0-7
