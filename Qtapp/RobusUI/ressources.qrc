@@ -1,3 +1,5 @@
 <RCC>
-    <qresource prefix="/"/>
+    <qresource prefix="/">
+        <file>Images_App/Battleship2.png</file>
+    </qresource>
 </RCC>

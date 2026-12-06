@@ -9,6 +9,7 @@
 //#include "gameover.h"
 
 class GameOver;
+class firstwindow;
 
 using namespace std;
 
@@ -56,5 +57,6 @@ private:
     bool canPlace(const QVector<QPoint> &cells) const;
     DeviceHandler *m_bleHandler = nullptr;
     GameOver *m_gameover = nullptr;
+    firstwindow *firstwin = nullptr;
 };
 #endif // MAINWINDOW_H

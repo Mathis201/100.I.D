@@ -5,12 +5,12 @@ constexpr int indexDoor = 0;  // Servo qui ouvre la porte de la rampe
 constexpr int indexPlate = 1; // Servo pour choisir quel pastille rouge ou blanc et porter à la rampe
 
 constexpr int kPlateWhiteAngle = 40;
-constexpr int kPlateMiddleAngle = 90;
+constexpr int kPlateMiddleAngle = 85;
 constexpr int kPlateRedAngle = 140;
 constexpr int kGateOpen = 115;
 constexpr int kGateClose = 155;
 
-constexpr int kMiddleMovementOffset = 10;
+constexpr int kMiddleMovementOffset = 5;
 
 PlatePosition lastPlatePosition;
 GatePosition lastGatePosition;
@@ -28,9 +28,9 @@ void sendPlateToPosition(PlatePosition position) {
     if (position == MIDDLE) {
         int offset = 0;
         if (lastPlatePosition == RED) {
-            offset = -10;
+            offset = -kMiddleMovementOffset;
         } else if (lastPlatePosition == WHITE) {
-            offset = 10;
+            offset = kMiddleMovementOffset;
         }
         SERVO_SetAngle(indexPlate, kPlateMiddleAngle + offset);
 

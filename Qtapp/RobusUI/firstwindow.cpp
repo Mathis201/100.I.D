@@ -11,7 +11,8 @@ firstwindow::firstwindow(QWidget *parent)
 {
 
     ui->setupUi(this);
-    //ui->ButtonStart->setEnabled(false);
+    this->setAttribute(Qt::WA_StyledBackground, true);
+    ui->ButtonStart->setEnabled(false);
     connect(ui->ButtonStart, &QPushButton::clicked, this, &firstwindow::onPushButtonClicked);
 
     m_bleHandler = new DeviceHandler(this);
@@ -38,8 +39,8 @@ void firstwindow::onPushButtonClicked()
     if (!mainWin){
         mainWin = new MainWindow(m_bleHandler);
     }
-
-    mainWin -> showFullScreen();
+    m_bleHandler->writeValue(GameInfoService::UUID,GameInfoService::IsNewGameRequestedCharacteristic::UUID, QByteArray(1, 1));   // true
+    mainWin -> show();
     this -> hide();
 
 }

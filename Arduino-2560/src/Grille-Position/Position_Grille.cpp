@@ -90,7 +90,7 @@ bool Update_Reach_Position_XY() // Switch case
             }
         }
 
-        Follow_line(Wich_Line_Follow());
+        Follow_line();
 
         break;
 
@@ -230,7 +230,7 @@ bool Update_Reach_Position_XY() // Switch case
             Next_Step = Finished;
         }
 
-        Follow_line(Wich_Line_Follow());
+        Follow_line();
 
         break;
     }

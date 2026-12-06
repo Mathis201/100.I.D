@@ -104,3 +104,15 @@ void debugPrintRobotGrid() {
         Serial.println();
     }
 }
+
+void debugPrintGrid(int grid[kGridSize][kGridSize]) {
+    Serial.println("Grille du joueur:");
+
+    for (int y = 0; y < kGridSize; y++) {
+        for (int x = 0; x < kGridSize; x++) {
+            Serial.print(grid[y][x]);
+            Serial.print(" ");
+        }
+        Serial.println();
+    }
+}

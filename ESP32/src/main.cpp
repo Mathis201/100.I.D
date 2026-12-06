@@ -75,7 +75,7 @@ void setup() {
     pServer->getAdvertising()->start();
     pServer->setCallbacks(&serverCallbacks);
 
-    initSerialManager(Serial);
+    initSerialManager(Serial2);
 
     resetCharacteristicsToDefault();
 

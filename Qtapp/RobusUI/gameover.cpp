@@ -1,17 +1,19 @@
-#include "gameover.h"
 #include "DeviceHandler.h"
 #include "ui_gameover.h"
 #include "firstwindow.h"
 #include "../../Shared/Messaging/ble_setup.h"
+#include "mainwindow.h"
+#include "playwindow.h"
 
 
-GameOver::GameOver(DeviceHandler *ble, QWidget *parent)
-    : QWidget(parent), ui(new Ui::GameOver), m_bleHandler(ble)
+GameOver::GameOver(PlayWindow *PlayWin, DeviceHandler *ble, QWidget *parent)
+    : QWidget(parent), ui(new Ui::GameOver),PlayWin(PlayWin), m_bleHandler(ble)
 {
     ui->setupUi(this);
     m_bleHandler->readValue(GameInfoService::UUID, GameInfoService::GameWinnerCharacteristic::UUID);
     connect(m_bleHandler, &DeviceHandler::valueReceived,
             this, &GameOver::onBleValue);
+    PlayWin->close();
 }
 
 GameOver::~GameOver()
@@ -26,6 +28,7 @@ void GameOver::on_buttonRecommencer_clicked()
     }
     m_firstwindow -> showFullScreen();
     this -> hide();
+    m_bleHandler->disconnectDevice();
 
 }
 

@@ -5,6 +5,7 @@
 #include "../../Shared/Messaging/ble_setup.h"
 #include "BoardWidget.h"
 #include "gameover.h"
+#include "firstwindow.h"
 
 using namespace std;
 
@@ -13,18 +14,6 @@ using namespace std;
 {
     ui->setupUi(this);
     connect(ui->FinirGame, &QPushButton::clicked, this, &MainWindow::onFinirGameClicked);
-    // m_bleHandler = new DeviceHandler(this);
-    // m_bleHandler->startScan();
-    // connect(m_bleHandler, &DeviceHandler::ready, this, [this]() {
-    //     m_bleHandler->subscribe(RobotInfoService::UUID,
-    //                             RobotInfoService::LastShotCoordsCharacteristic::UUID); //int 0-7,0-7
-    //     m_bleHandler->subscribe(GameInfoService::UUID,
-    //                             GameInfoService::GameWinnerCharacteristic::UUID); // GameWinner {NONE,PLAYER,ROBOT}
-    //     m_bleHandler->subscribe(RobotInfoService::UUID,
-    //                             RobotInfoService::LastShotResultCharacteristic::UUID); //ShotResult {HIT,SINK,MISS} du coup robot
-    //     m_bleHandler->subscribe(PlayerInfoService::UUID,
-    //                             PlayerInfoService::LastShotResultCharacteristic::UUID); //ShotResult {HIT,SINK,MISS} du coup joueur
-    //});
     ui->difAlgo->addItems(algolevels);
     m_PlayWindow = new PlayWindow(m_bleHandler);
     ui->START->setEnabled(false);
@@ -104,7 +93,8 @@ void MainWindow::checkBoat(){
 
             grid[r][c] = boatNum + 1;                          // your game state (unchanged)
             ui->myBoard->setShip(r, c, boatId); // display
-            ui->label_3->setText("Placez le bateau #" + QString::number(boatNum + 2) + ", long de " + QString::number(boatLength[boatNum + 1]) + " cases");
+            ui->label_3->setText("Placez le bateau #" + QString::number(boatNum + 2));
+            ui->labelTailleBateau->setText("Longueur du bateau: " + QString::number(boatLength[boatNum + 1]) + " cases");
         }
 
         apercuClicked = false;
@@ -211,13 +201,14 @@ void MainWindow::on_START_clicked()
     stream.setByteOrder(QDataStream::LittleEndian);
 
     stream << algoIndex - 1 ;
+
     m_bleHandler->writeValue(GameInfoService::UUID, GameInfoService::AlgorithmStrengthCharacteristic::UUID, payload); //0 facile, 1 normal, 2 difficile
 
     m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::GridCharacteristic::UUID, convertGrid(grid).toUtf8());
     ui->Invalide->setText("Tous les bateaux sont en place");
     m_PlayWindow->loadBoats(grid);
     this->hide();
-    m_PlayWindow->show();
+    m_PlayWindow->showMaximized();
     return;
 }
 
@@ -225,9 +216,11 @@ void MainWindow::onFinirGameClicked()
 {
     if(!m_gameover)
     {
-        m_gameover = new GameOver(m_bleHandler);
+        firstwin = new firstwindow;
     }
-        m_gameover -> showFullScreen();
-        this -> hide();
+    m_bleHandler->disconnectDevice();
+    firstwin -> showMaximized();
+    this -> hide();
+
 }
 

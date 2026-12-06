@@ -85,13 +85,16 @@ void PlayWindow::on_attaquer_clicked()
     else {
         ui->attaqueCoords->clear();
         playerAttacks += coords;
+        qDebug() << playerAttacks;
         ui->Invalide->setText("");
-        m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::LastShotCoordsCharacteristic::UUID, coords.toUtf8()); //send player attack coords
+        m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::LastShotCoordsCharacteristic::UUID, coords.toUpper().toUtf8()); //send player attack coords
         setState(robusTurn);
     }
 }
 
 void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value){
+
+    qDebug() << "BLE:" << uuid << value.toHex();
 
     static const QBluetoothUuid robotCoords(QString::fromStdString(
         RobotInfoService::LastShotCoordsCharacteristic::UUID));
@@ -102,19 +105,24 @@ void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value)
     static const QBluetoothUuid playerResult(QString::fromStdString(
         PlayerInfoService::LastShotResultCharacteristic::UUID));
 
+    if (value.isEmpty()) return;
+
     if (uuid == gameOver) { //player == 1, robot == 2
         IsIsGamesFinishedReceived = true;
-        //setState(gameFinished);
-        //Ajouter qui gagne;
-        //Faire dequoi ici pour la gestion des pages
+        winner = static_cast<quint8>(value.at(0));
     }
 
     else if (uuid == robotCoords) {
+        if (value.size() < 2) return;
 
-        lastRobotCoordsX = value.at(0) - 'A';
-        lastRobotCoordsY = (value.at(1) - '0') - 1;
+        int row = toupper(static_cast<quint8>(value.at(0))) - 'A';
+        int col = static_cast<quint8>(value.at(1)) - '1';
+
+        if (row < 0 || row > 7 || col < 0 || col > 7) return;
+
+        lastRobotCoordsX = row;
+        lastRobotCoordsY = col;
         AreRobotShotcoordsReceived = true;
-
     }
     else if (uuid == robotResult) {
         robotShotResult = static_cast<quint8>(value.at(0));
@@ -133,8 +141,8 @@ void PlayWindow::on_playerTurn_clicked()
     setState(playerTurn);
 }
 
-void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP, bool winner){
-    if (coordsR and resultR and resultP and winner){
+void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP, bool Iswinner){
+    if (coordsR and resultR and resultP and Iswinner){
 
         if (robotShotResult == 0){ //update grid coté app
             ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Hit);
@@ -142,9 +150,15 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
         else if (robotShotResult == 2){
             ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Miss);
         }
-        //spawn pop up
-        resultPlayer(playerShotResult);
-        resultRobot(robotShotResult);
+
+        if (state == robusTurn){ //spawn pop up
+            if(winner == 2 or winner == 0){
+                resultRobot(robotShotResult);
+            }
+            resultPlayer(playerShotResult , playerAttacks.trimmed().right(2));
+        }
+
+
         AreRobotShotcoordsReceived = false;
         IsRobotShotResultReceived = false;
         IsPlayerShotResultReceived = false;
@@ -154,11 +168,12 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
     else return;
 }
 
-void PlayWindow:: resultPlayer(int resultAttack)
-{
-    AttackDialog *Adialog = new AttackDialog(this);
 
-    Adialog -> setResultAttack(resultAttack); //COORDONNÉESJOUEUR);
+
+void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
+{
+    AttackDialog *Adialog = new AttackDialog(this, m_bleHandler, winner,this);
+    Adialog -> setResultAttack(resultAttack, playerAttacks.right(2));
     Adialog -> setAttribute (Qt:: WA_DeleteOnClose);
     Adialog -> setModal(true);
     Adialog -> setFixedSize(500,300);
@@ -167,9 +182,9 @@ void PlayWindow:: resultPlayer(int resultAttack)
 
 void PlayWindow:: resultRobot(int resultRobot)
 {
-    RobotDialog *Rdialog = new RobotDialog(this);
+    RobotDialog *Rdialog = new RobotDialog(this, m_bleHandler,winner, this);
 
-    QString coords = QChar('A' + lastRobotCoordsY - 1) + QString::number(lastRobotCoordsX);
+    QString coords = QString(QChar('A' + lastRobotCoordsX)) + QString::number(lastRobotCoordsY+1);
 
     Rdialog -> setResultRobot(resultRobot, coords);
     Rdialog -> setAttribute (Qt:: WA_DeleteOnClose);

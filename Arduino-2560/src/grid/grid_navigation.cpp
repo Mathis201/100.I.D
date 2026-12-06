@@ -6,11 +6,11 @@
 #include "movement/turn_movement.h"
 
 enum class GridNavigationState {
-    TURN_TO_X,
-    MOVE_TO_X,
     TURN_TO_Y,
     MOVE_TO_Y,
-    TURN_TO_FINAL,
+    TURN_TO_X,
+    MOVE_TO_X,
+    // TURN_TO_FINAL,
     AT_TARGET,
     FINISHED
 };
@@ -56,18 +56,24 @@ static GridCoord getPinDropCoord(GridCoord pinCoord, int startX) {
     return GridCoord{-1, 0};
 }
 
+void switchNavigationState(GridNavigationState newState) {
+    // Serial.print("Switched grid navigation state to ");
+    // Serial.println((int)newState);
+    currentNavigationState = newState;
+}
+
 void resetGridPosition(Position newPosition) {
     currentPosition = newPosition;
-    currentNavigationState = GridNavigationState::FINISHED;
+    switchNavigationState(GridNavigationState::FINISHED);
 }
 
 void requestPinDropPosition(GridCoord pinCoords) {
     // if at rightmost column and first actual column requested, need to go to leftmost first
-    if (false /* currentPosition.coordinates.x == kGridSize && pinCoords.x == 0 */) {
+    if (currentPosition.coordinates.x == kGridSize && pinCoords.x == 0) {
         currentTargetCoords = GridCoord{-1, pinCoords.y};
         finalTargetCoords = getPinDropCoord(pinCoords, -1);
         // if at leftmost column and last actual column requested, need to go to rightmost first
-    } else if (false /* currentPosition.coordinates.x == -1 && pinCoords.x == kGridSize - 1 */) {
+    } else if (currentPosition.coordinates.x == -1 && pinCoords.x == kGridSize - 1) {
         currentTargetCoords = GridCoord{kGridSize, pinCoords.y};
         finalTargetCoords = getPinDropCoord(pinCoords, kGridSize);
     } else {
@@ -75,27 +81,58 @@ void requestPinDropPosition(GridCoord pinCoords) {
         finalTargetCoords = currentTargetCoords;
     }
 
-    currentNavigationState = GridNavigationState::TURN_TO_Y;
+    switchNavigationState(GridNavigationState::TURN_TO_Y);
     lastNavigationState = currentNavigationState;
     justSwitchedState = true;
 }
 
 void requestLeaveGrid() {
-    // GridCoord newTarget;
-    // if (currentPosition.orientation == RobotOrientation::X_POSITIVE) {
-    //     newTarget.y = currentPosition.coordinates.y;
-    //     newTarget.x = kGridSize; // go to rightmost column (out of grid)
-    // } else {
-    //     newTarget.y = currentPosition.coordinates.y;
-    //     newTarget.x = -1; // go to leftmost column (out of grid)
-    // }
+    int xTarget;
+    int finalY;
 
-    // currentTargetCoords = newTarget;
-    // finalTargetCoords = currentTargetCoords;
+    // move to rightmost or leftmost square based on orientation
+    if (currentPosition.orientation == RobotOrientation::X_POSITIVE) {
+        xTarget = kGridSize;
+        // prioritize moving 1 towards positive y (means turning right),
+        // but if can't because at end then go 1 towards negative
+        if (currentPosition.coordinates.y == kGridSize - 1) {
+            finalY = currentPosition.coordinates.y - 1;
+        } else {
+            finalY = currentPosition.coordinates.y + 1;
+        }
+    } else {
+        xTarget = -1;
+        // prioritize moving 1 towards negative y (means turning right),
+        // but if can't because at end then go 1 towards positive
+        if (currentPosition.coordinates.y == 0) {
+            finalY = currentPosition.coordinates.y + 1;
+        } else {
+            finalY = currentPosition.coordinates.y - 1;
+        }
+    }
 
-    // currentNavigationState = GridNavigationState::TURN_TO_Y;
-    // lastNavigationState = currentNavigationState;
-    // justSwitchedState = true;
+    currentTargetCoords = GridCoord{xTarget, currentPosition.coordinates.y};
+    finalTargetCoords = GridCoord{xTarget, finalY};
+
+    switchNavigationState(GridNavigationState::TURN_TO_Y);
+    lastNavigationState = currentNavigationState;
+    justSwitchedState = true;
+}
+
+void switchToNextTargetState() {
+    // if not yet at final target, restart a movement loop to with final target
+    if (currentPosition.coordinates.x != finalTargetCoords.x ||
+        currentPosition.coordinates.y != finalTargetCoords.y) {
+        currentTargetCoords = finalTargetCoords;
+        switchNavigationState(GridNavigationState::TURN_TO_Y);
+    } else {
+        // // if finished outside of grid, turn to avoid covering the grid
+        // if (currentPosition.coordinates.x == -1 || currentPosition.coordinates.x == kGridSize) {
+        //     currentNavigationState = GridNavigationState::TURN_TO_FINAL;
+        // } else {
+        switchNavigationState(GridNavigationState::AT_TARGET);
+        // }
+    }
 }
 
 void updateGridNavigation() {
@@ -104,7 +141,7 @@ void updateGridNavigation() {
         if (justSwitchedState) {
             RobotOrientation desiredOrientation = getNextYOrientation(currentPosition.coordinates, currentTargetCoords);
             if (desiredOrientation == RobotOrientation::NONE) {
-                currentNavigationState = GridNavigationState::MOVE_TO_Y;
+                switchNavigationState(GridNavigationState::MOVE_TO_Y);
                 break;
             }
 
@@ -115,12 +152,17 @@ void updateGridNavigation() {
 
         if (isTurnMovementDone()) {
             currentPosition.orientation = getTurnMovementEndOrientation();
-            currentNavigationState = GridNavigationState::MOVE_TO_Y;
+            switchNavigationState(GridNavigationState::MOVE_TO_Y);
         }
         break;
     }
     case GridNavigationState::MOVE_TO_Y: {
         if (justSwitchedState) {
+            if (currentPosition.coordinates.y == currentTargetCoords.y) {
+                switchNavigationState(GridNavigationState::TURN_TO_X);
+                break;
+            }
+
             initLineMovement(currentPosition.coordinates, currentTargetCoords, currentPosition.orientation);
         }
 
@@ -128,7 +170,7 @@ void updateGridNavigation() {
 
         if (isLineMovementDone()) {
             currentPosition.coordinates = getLineMovementEndCoords();
-            currentNavigationState = GridNavigationState::TURN_TO_X;
+            switchNavigationState(GridNavigationState::TURN_TO_X);
         }
 
         break;
@@ -136,9 +178,9 @@ void updateGridNavigation() {
     case GridNavigationState::TURN_TO_X: {
         if (justSwitchedState) {
             RobotOrientation desiredOrientation = getNextXOrientation(currentPosition.coordinates, currentTargetCoords);
-            Serial.println((int)desiredOrientation);
+
             if (desiredOrientation == RobotOrientation::NONE) {
-                currentNavigationState = GridNavigationState::MOVE_TO_X;
+                switchNavigationState(GridNavigationState::MOVE_TO_X);
                 break;
             }
 
@@ -149,12 +191,17 @@ void updateGridNavigation() {
 
         if (isTurnMovementDone()) {
             currentPosition.orientation = getTurnMovementEndOrientation();
-            currentNavigationState = GridNavigationState::MOVE_TO_X;
+            switchNavigationState(GridNavigationState::MOVE_TO_X);
         }
         break;
     }
     case GridNavigationState::MOVE_TO_X: {
         if (justSwitchedState) {
+            if (currentPosition.coordinates.x == currentTargetCoords.x) {
+                switchToNextTargetState();
+                break;
+            }
+
             initLineMovement(currentPosition.coordinates, currentTargetCoords, currentPosition.orientation);
         }
 
@@ -162,20 +209,28 @@ void updateGridNavigation() {
 
         if (isLineMovementDone()) {
             currentPosition.coordinates = getLineMovementEndCoords();
-            if (currentPosition.coordinates.x != finalTargetCoords.x ||
-                currentPosition.coordinates.y != finalTargetCoords.y) {
-                currentTargetCoords = finalTargetCoords;
-                currentNavigationState = GridNavigationState::TURN_TO_Y;
-            } else {
-                currentNavigationState = GridNavigationState::AT_TARGET;
-            }
+            switchToNextTargetState();
         }
 
         break;
     }
+    // case GridNavigationState::TURN_TO_FINAL: {
+    //     if (justSwitchedState) {
+    //         // always turn to face upwards
+    //         initTurnMovement(currentPosition.orientation, RobotOrientation::Y_NEGATIVE);
+    //     }
+
+    //     updateTurnMovement();
+
+    //     if (isTurnMovementDone()) {
+    //         currentPosition.orientation = getTurnMovementEndOrientation();
+    //         currentNavigationState = GridNavigationState::AT_TARGET;
+    //     }
+    //     break;
+    // }
     case GridNavigationState::AT_TARGET: {
         stopMotors();
-        currentNavigationState = GridNavigationState::FINISHED;
+        switchNavigationState(GridNavigationState::FINISHED);
         break;
     }
     case GridNavigationState::FINISHED: {
