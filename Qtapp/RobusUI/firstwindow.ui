@@ -14,10 +14,8 @@
    <string>Form</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">#firstwindow {
-    background-image: url(:/Simon/Images_App/Simon.png);
-    background-position: center;
-    background-repeat: no-repeat;
+   <string notr="true">QWidget#firstwindow {
+    border-image: url(:/Images_App/Battleship2.png);
 }</string>
   </property>
   <layout class="QHBoxLayout" name="horizontalLayout_2">

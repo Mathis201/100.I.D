@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>924</width>
-    <height>515</height>
+    <height>617</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -18,6 +18,76 @@
   </property>
   <property name="windowTitle">
    <string>MainWindow</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QMainWindow#MainWindow {
+    background-color: #181818;
+}
+
+QWidget#centralwidget {
+    background-color: #181818;
+}
+
+QLabel {
+    color: #FFFFFF;
+    background-color: transparent;
+}
+
+QPushButton {
+    background-color: #343E49;
+    color: #FFFFFF;
+    border: 1px solid #526170;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+QPushButton:hover {
+    background-color: #465564;
+}
+
+QPushButton:pressed {
+    background-color: #045278;
+}
+
+QPushButton:disabled {
+    background-color: #292F36;
+    color: #64748B;
+}
+
+QComboBox {
+    background-color: #343E49;
+    color: #FFFFFF;
+    border: 1px solid #526170;
+    border-radius: 8px;
+    padding: 10px;
+    padding-right: 30px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #343E49;
+    color: #FFFFFF;
+    selection-background-color: #045278;
+    selection-color: #FFFFFF;
+}
+
+QTextBrowser {
+    background-color: transparent;
+    color: #94A3B8;
+    border: none;
+}
+
+QLineEdit, QTextEdit, QPlainTextEdit {
+    background-color: #343E49;
+    color: #FFFFFF;
+    border: 2px solid #606060;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+
+QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus {
+    border: 2px solid #38BDF8;
+}</string>
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -30,6 +100,11 @@
         </item>
         <item>
          <widget class="QTextBrowser" name="textBrowser">
+          <property name="font">
+           <font>
+            <family>DIN Alternate</family>
+           </font>
+          </property>
           <property name="styleSheet">
            <string notr="true">background-color: transparent;
 color: white;
@@ -48,8 +123,8 @@ p, li { white-space: pre-wrap; }
 hr { height: 1px; border-width: 0; }
 li.unchecked::marker { content: &quot;\2610&quot;; }
 li.checked::marker { content: &quot;\2612&quot;; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'.AppleSystemUIFont'; font-size:13pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:64pt;&quot;&gt;Initialisation de la partie&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'DIN Alternate'; font-size:13pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-family:'.AppleSystemUIFont'; font-size:64pt;&quot;&gt;Initialisation de la partie&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
           </property>
          </widget>
         </item>
@@ -72,6 +147,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
            <widget class="QLabel" name="label_4">
             <property name="font">
              <font>
+              <family>Avenir Next</family>
               <pointsize>30</pointsize>
              </font>
             </property>
@@ -126,7 +202,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
          <widget class="QLabel" name="label_2">
           <property name="font">
            <font>
-            <pointsize>36</pointsize>
+            <family>Avenir Next</family>
+            <pointsize>40</pointsize>
+            <bold>true</bold>
            </font>
           </property>
           <property name="text">
@@ -144,6 +222,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
           </property>
           <property name="font">
            <font>
+            <family>Avenir Next</family>
             <pointsize>36</pointsize>
            </font>
           </property>
@@ -165,6 +244,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
           </property>
           <property name="font">
            <font>
+            <family>Avenir Next</family>
             <pointsize>36</pointsize>
            </font>
           </property>
@@ -189,12 +269,13 @@ li.checked::marker { content: &quot;\2612&quot;; }
             <property name="maximumSize">
              <size>
               <width>16777215</width>
-              <height>40</height>
+              <height>70</height>
              </size>
             </property>
             <property name="font">
              <font>
-              <pointsize>36</pointsize>
+              <family>Avenir Next</family>
+              <pointsize>34</pointsize>
              </font>
             </property>
             <property name="plainText">
@@ -206,6 +287,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
            <widget class="QPushButton" name="Rotation">
             <property name="font">
              <font>
+              <family>Avenir Next</family>
               <pointsize>36</pointsize>
              </font>
             </property>
@@ -218,6 +300,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
            <widget class="QPushButton" name="Suivant">
             <property name="font">
              <font>
+              <family>Avenir Next</family>
               <pointsize>36</pointsize>
              </font>
             </property>
@@ -272,6 +355,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
           </property>
           <property name="font">
            <font>
+            <family>Avenir Next</family>
             <pointsize>30</pointsize>
             <bold>false</bold>
            </font>
