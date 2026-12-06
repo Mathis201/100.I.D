@@ -7,7 +7,7 @@
 
 // constexpr static float Blanc_Left = 420;
 constexpr static float Bleu_Left = 50;
-constexpr static float Noir_Left = 400;
+constexpr static float Noir_Left = 350;
 
 // constexpr static float Blanc_Middle = 460;
 constexpr static float Bleu_Middle = 100;
@@ -15,11 +15,9 @@ constexpr static float Noir_Middle = 750;
 
 // constexpr static float Blanc_Right = 400;
 constexpr static float Bleu_Right = 50;
-constexpr static float Noir_Right = 300;
+constexpr static float Noir_Right = 275;
 
-constexpr static float kBlackDetectedThreshold = 0.5;
-
-// constexpr static float kWhiteDetectedThreshold = -0.75;
+constexpr static float kBlackDetectedThreshold = 0.45;
 
 constexpr static int kSuccessiveValuesNeeded = 2;
 
