@@ -158,7 +158,7 @@ void PlayWindow:: resultPlayer(int resultAttack)
 {
     AttackDialog *Adialog = new AttackDialog(this);
 
-    Adialog -> setResultAttack(resultAttack, //COORDONNÉESJOUEUR);
+    Adialog -> setResultAttack(resultAttack); //COORDONNÉESJOUEUR);
     Adialog -> setAttribute (Qt:: WA_DeleteOnClose);
     Adialog -> setModal(true);
     Adialog -> setFixedSize(500,300);
