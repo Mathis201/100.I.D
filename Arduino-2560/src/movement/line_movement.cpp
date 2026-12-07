@@ -4,7 +4,7 @@
 #include "game_defs.h"
 #include "sensors/line_follower.h"
 
-constexpr int kSkipLineReadingDelay = 500;
+constexpr int kSkipLineReadingDelay = 600;
 
 static bool isCrossingLine;
 static unsigned long moveStartTime;

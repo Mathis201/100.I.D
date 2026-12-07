@@ -17,9 +17,9 @@ enum class TurnMovementState {
 constexpr float kBackUpMaxDistance = -100;
 
 constexpr float kMovementSpeed = 100;
-constexpr float kMovementAccel = 500;
+constexpr float kMovementAccel = 200;
 
-constexpr int kForwardOffset = 20;
+constexpr int kForwardOffset = 30;
 constexpr int kTurnAngleOffset = -10;
 constexpr float kTurnLineCheckThreshold = 0.85;
 
