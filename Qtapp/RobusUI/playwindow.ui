@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1076</width>
-    <height>650</height>
+    <width>1186</width>
+    <height>726</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -56,6 +56,22 @@ QLineEdit, QTextEdit, QPlainTextEdit {
      <item>
       <layout class="QVBoxLayout" name="verticalLayout_2">
        <item>
+        <widget class="QLabel" name="turnIndicator">
+         <property name="font">
+          <font>
+           <pointsize>46</pointsize>
+           <bold>true</bold>
+          </font>
+         </property>
+         <property name="text">
+          <string>Vous commencez, Attaquez une case sur le plateau du robot !</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
         <spacer name="verticalSpacer_2">
          <property name="orientation">
           <enum>Qt::Orientation::Vertical</enum>
@@ -67,22 +83,6 @@ QLineEdit, QTextEdit, QPlainTextEdit {
           </size>
          </property>
         </spacer>
-       </item>
-       <item>
-        <widget class="QLabel" name="turnIndicator">
-         <property name="font">
-          <font>
-           <pointsize>40</pointsize>
-           <bold>true</bold>
-          </font>
-         </property>
-         <property name="text">
-          <string>Vous commencez, Attaquez une case sur le plateau du robot !</string>
-         </property>
-         <property name="wordWrap">
-          <bool>true</bool>
-         </property>
-        </widget>
        </item>
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_2">
@@ -132,6 +132,12 @@ QLineEdit, QTextEdit, QPlainTextEdit {
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>200</width>
+             <height>0</height>
+            </size>
            </property>
            <property name="maximumSize">
             <size>

@@ -84,7 +84,7 @@ void PlayWindow::on_attaquer_clicked()
         qDebug() << "m_bleHandler is NULL";
         return;
     }
-    QString coords = ui->attaqueCoords->toPlainText().trimmed();
+    QString coords = ui->attaqueCoords->toPlainText().trimmed().toUpper();
     static const QRegularExpression coordRegex("^[a-hA-H][1-8]$");
 
     if (!coordRegex.match(coords).hasMatch()) {

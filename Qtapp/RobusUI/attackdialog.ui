@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>497</width>
-    <height>309</height>
+    <width>602</width>
+    <height>328</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -26,6 +26,7 @@ background-color: #263B54
        <property name="font">
         <font>
          <pointsize>30</pointsize>
+         <bold>true</bold>
         </font>
        </property>
        <property name="text">
@@ -42,7 +43,7 @@ background-color: #263B54
         <widget class="QLabel" name="label_2">
          <property name="font">
           <font>
-           <pointsize>24</pointsize>
+           <pointsize>26</pointsize>
           </font>
          </property>
          <property name="text">
@@ -54,7 +55,7 @@ background-color: #263B54
         <widget class="QLabel" name="coordsLabelPlayer">
          <property name="font">
           <font>
-           <pointsize>24</pointsize>
+           <pointsize>26</pointsize>
           </font>
          </property>
          <property name="text">
@@ -81,6 +82,11 @@ background-color: #263B54
       <layout class="QHBoxLayout" name="horizontalLayout_2">
        <item>
         <widget class="QLabel" name="label_3">
+         <property name="font">
+          <font>
+           <pointsize>26</pointsize>
+          </font>
+         </property>
          <property name="text">
           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:24pt;&quot;&gt;Résultat :&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
          </property>
@@ -88,6 +94,11 @@ background-color: #263B54
        </item>
        <item>
         <widget class="QLabel" name="resultLabelPlayer">
+         <property name="font">
+          <font>
+           <pointsize>26</pointsize>
+          </font>
+         </property>
          <property name="text">
           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:24pt;&quot;&gt;ResultatR&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
          </property>
@@ -139,7 +150,7 @@ background-color: #263B54
          </property>
          <property name="font">
           <font>
-           <pointsize>24</pointsize>
+           <pointsize>26</pointsize>
           </font>
          </property>
          <property name="text">
