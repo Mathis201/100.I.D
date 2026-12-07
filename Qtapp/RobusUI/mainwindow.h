@@ -31,7 +31,7 @@ public:
     int boatNum = 0; //index du bateau a placer
     int boatLength[5] = {2,2,3,4,5};
     int m_nextBoatId = 1;
-    QStringList algolevels = (QStringList()<<""<<"Facile"<<"Normal"<<"Difficile");
+    QStringList algolevels = (QStringList()<<""<<"Facile"<<"Normal"<<"Profs");
     bool IsModeChosen = false;
     bool apercuClicked = false;
     int algoIndex = -1;

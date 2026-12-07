@@ -25,6 +25,7 @@ RobotDialog::~RobotDialog()
         }
         GOwindow -> showMaximized();
     }
+
 }
 
 void RobotDialog::setResultRobot(int robResult, QString robcoords)

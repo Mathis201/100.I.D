@@ -148,19 +148,26 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
             ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Hit);
         }
         else if (robotShotResult == 1){
-            PlayerBoatsRemaining--;
+
             ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Hit);
-            ui->playerBoatsLabel->setText("Bateaux restants du joueur : " + QString::number(PlayerBoatsRemaining));
+            if (state == robusTurn){
+                PlayerBoatsRemaining--;
+                ui->playerBoatsLabel->setText("Bateaux restants du joueur : " + QString::number(PlayerBoatsRemaining));
+            }
+
+
         }
         else if (robotShotResult == 2){
             ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Miss);
         }
 
         if (state == robusTurn){ //spawn pop up
+            Rdialog = nullptr;
             if(winner == 2 or winner == 0){
                 resultRobot(robotShotResult);
             }
             resultPlayer(playerShotResult , playerAttacks.trimmed().right(2));
+
         }
 
 
@@ -175,19 +182,11 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
 
 
 
-void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
-{
-    AttackDialog *Adialog = new AttackDialog(this, m_bleHandler, winner,this);
-    Adialog -> setResultAttack(resultAttack, playerAttacks.right(2));
-    Adialog -> setAttribute (Qt:: WA_DeleteOnClose);
-    Adialog -> setModal(true);
-    Adialog -> setFixedSize(500,300);
-    Adialog -> show();
-}
+
 
 void PlayWindow:: resultRobot(int resultRobot)
 {
-    RobotDialog *Rdialog = new RobotDialog(this, m_bleHandler,winner, this);
+    Rdialog = new RobotDialog(this, m_bleHandler,winner, this);
 
     QString coords = QString(QChar('A' + lastRobotCoordsX)) + QString::number(lastRobotCoordsY+1);
 
@@ -195,5 +194,15 @@ void PlayWindow:: resultRobot(int resultRobot)
     Rdialog -> setAttribute (Qt:: WA_DeleteOnClose);
     Rdialog -> setModal(true);
     Rdialog -> setFixedSize(500,300);
-    Rdialog -> show();
+    //Rdialog -> show();
+}
+
+void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
+{
+    AttackDialog *Adialog = new AttackDialog(Rdialog, this, m_bleHandler, winner,this);
+    Adialog -> setResultAttack(resultAttack, playerAttacks.right(2));
+    Adialog -> setAttribute (Qt:: WA_DeleteOnClose);
+    Adialog -> setModal(true);
+    Adialog -> setFixedSize(500,300);
+    Adialog -> show();
 }

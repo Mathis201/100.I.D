@@ -26,7 +26,7 @@ void GameOver::on_buttonRecommencer_clicked()
     if(!m_firstwindow){
         m_firstwindow = new firstwindow();
     }
-    m_firstwindow -> showFullScreen();
+    m_firstwindow -> showMaximized();
     this -> hide();
     m_bleHandler->disconnectDevice();
 

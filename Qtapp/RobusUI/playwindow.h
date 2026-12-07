@@ -62,6 +62,7 @@ private:
     DeviceHandler *m_bleHandler = nullptr;
     GameOver *m_gameover = nullptr;
     AttackDialog *attackDialog = nullptr;
+    RobotDialog *Rdialog = nullptr;
 
     void resultRobot(int resultRobot);
     void resultPlayer(int resultAttack, QString playerAttacks);

@@ -2,13 +2,15 @@
 #include "ui_attackdialog.h"
 #include <QPushButton>
 
-AttackDialog::AttackDialog(PlayWindow *playWin, DeviceHandler *ble, int winner, QWidget *parent)
+AttackDialog::AttackDialog(RobotDialog *robotPopUp, PlayWindow *playWin, DeviceHandler *ble, int winner, QWidget *parent)
 
     : QDialog(parent)
     , ui(new Ui::AttackDialog)
     , winner(winner)
     , m_bleHandler(ble)
     , playWin(playWin)
+    , robotPopUp(robotPopUp)
+
 {
     ui->setupUi(this);
     setFixedSize(800,500);
@@ -25,6 +27,7 @@ AttackDialog::~AttackDialog()
         }
         GOwindow -> showMaximized();
     }
+    else robotPopUp->show();
 }
 
 void AttackDialog::setResultAttack(int attResult, QString attcoords)
