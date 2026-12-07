@@ -13,31 +13,31 @@ void runTestUntilOver() {
     }
 }
 
-void turnNeg90Test() {
+void turn90Test() {
     resetGridPosition(Position{{-1, 7}, RobotOrientation::Y_NEGATIVE});
     requestPinDropPosition(GridCoord{0, 7});
 
     runTestUntilOver();
 
-    Serial.println("Turn -90 test done.");
+    Serial.println("Turn 90 test done.");
 }
 
-void turnNeg180Test() {
+void turn180Test() {
     resetGridPosition(Position{{-1, 7}, RobotOrientation::X_NEGATIVE});
     requestPinDropPosition(GridCoord{0, 7});
 
     runTestUntilOver();
 
-    Serial.println("Turn -180 test done.");
+    Serial.println("Turn 180 test done.");
 }
 
-void turn90Test() {
+void turn270Test() {
     resetGridPosition(Position{{-1, 7}, RobotOrientation::Y_POSITIVE});
     requestPinDropPosition(GridCoord{0, 7});
 
     runTestUntilOver();
 
-    Serial.println("Turn +90 test done.");
+    Serial.println("Turn 270 test done.");
 }
 
 void leaveGridToRightNormalTest() {
@@ -46,7 +46,14 @@ void leaveGridToRightNormalTest() {
     requestPinDropPosition(GridCoord{3, 6});
     runTestUntilOver();
 
-    delay(2000);
+    delay(1500);
+    sendPlateToPosition(PlatePosition::WHITE);
+    delay(1000);
+    sendPlateToPosition(PlatePosition::MIDDLE);
+    delay(1000);
+    sendGateToPosition(GatePosition::OPEN);
+    delay(1000);
+    sendGateToPosition(GatePosition::CLOSE);
 
     requestLeaveGrid();
     runTestUntilOver();
@@ -76,10 +83,10 @@ void leaveGridToLeftNormalTest() {
     runTestUntilOver();
 }
 
-void leaveGridToLeftBottomTest() {
+void leaveGridToLeftTopTest() {
     resetGridPosition(Position{{8, 7}, RobotOrientation::Y_NEGATIVE});
 
-    requestPinDropPosition(GridCoord{3, 7});
+    requestPinDropPosition(GridCoord{3, 0});
     runTestUntilOver();
 
     delay(2000);
@@ -113,15 +120,15 @@ void dropFromRightToOppositeAndLeave() {
 }
 
 void runGridNavTests() {
-    // turnNeg90Test();
-    // turnNeg180Test();
-    turn90Test();
+    // turn90Test();
+    // turn180Test();
+    // turn270Test();
 
-    // leaveGridToRightNormalTest();
+    leaveGridToRightNormalTest();
     // leaveGridToRightBottomTest();
 
     // leaveGridToLeftNormalTest();
-    // leaveGridToLeftBottomTest();
+    // leaveGridToLeftTopTest();
 
     // dropFromLeftToOppositeAndLeave();
     // dropFromRightToOppositeAndLeave();
