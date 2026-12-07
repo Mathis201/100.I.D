@@ -20,7 +20,7 @@ constexpr float kMovementSpeed = 100;
 constexpr float kMovementAccel = 500;
 
 constexpr int kForwardOffset = 20;
-constexpr int kTurnAngleOffset = -10;
+constexpr int kTurnAngleOffset = 50;
 constexpr float kTurnLineCheckThreshold = 0.85;
 
 static TurnMovementState currentTurnState;
@@ -34,6 +34,12 @@ static float leftPositionRef;
 static float rightPositionRef;
 
 static int movementForwardOffset;
+static int movementAngleOffset;
+
+static bool isTurningLeft;
+
+static int numLinesSeen;
+static bool currentlyOnLine;
 
 static RobotOrientation wantedOrientation;
 
@@ -47,10 +53,14 @@ void initTurnMovement(RobotOrientation robotOrientation, RobotOrientation _wante
     targetLineColor = ton::black;
 
     targetAngleDelta = getOrientationDegreeDelta(robotOrientation, wantedOrientation);
-    if (targetAngleDelta < -180) {
+    if (targetAngleDelta > 0) {
         movementForwardOffset = kForwardOffset;
+        movementAngleOffset = kTurnAngleOffset;
+        isTurningLeft = true;
     } else {
         movementForwardOffset = -kForwardOffset;
+        movementAngleOffset = -kTurnAngleOffset;
+        isTurningLeft = false;
     }
     currentTurnState = TurnMovementState::BACK_UP_TO_LINE;
     lastTurnState = currentTurnState;
@@ -104,7 +114,7 @@ void updateTurnMovement() {
         if (justSwitchedState) {
             leftPositionRef = getLeftMotorPosition();
             rightPositionRef = getRightMotorPosition();
-            requestTurnDegrees(targetAngleDelta + kTurnAngleOffset, kMovementSpeed, kMovementAccel);
+            requestTurnDegrees(targetAngleDelta + movementAngleOffset, kMovementSpeed, kMovementAccel);
         }
 
         updateMotorProfiles();
@@ -118,11 +128,27 @@ void updateTurnMovement() {
     }
 
     case TurnMovementState::FIND_LINE: {
-        updateMotorProfiles();
+        if (justSwitchedState) {
+            numLinesSeen = 0;
+            currentlyOnLine = false;
+        }
 
-        if (                                       /*isLineDetectedMiddle(targetLineColor) ||*/
-            isLineDetectedLeft(targetLineColor)) { // turning towards right
-            // Serial.println("Turn: line detected");
+        updateMotorProfiles();
+        if ((!isTurningLeft &&
+             isLineDetectedLeft(targetLineColor)) ||
+            (isTurningLeft &&
+             ((numLinesSeen == 0 && isLineDetectedRight(targetLineColor)) ||
+              (numLinesSeen == 1 && isLineDetectedMiddle(targetLineColor))))) {
+            if (!currentlyOnLine) {
+                numLinesSeen += 1;
+                currentlyOnLine = true;
+            }
+
+        } else {
+            currentlyOnLine = false;
+        }
+
+        if ((numLinesSeen == 1 && !isTurningLeft) || (numLinesSeen == 2 && isTurningLeft)) {
             stopMotors();
             currentTurnState = TurnMovementState::FINISHED;
         } else if (areProfilesDone()) {
@@ -133,7 +159,7 @@ void updateTurnMovement() {
 
     case TurnMovementState::TURN_BACK: {
         if (justSwitchedState) {
-            requestTurnDegrees(-kTurnAngleOffset * 2);
+            requestTurnDegrees(-movementAngleOffset * 2);
         }
 
         updateMotorProfiles();

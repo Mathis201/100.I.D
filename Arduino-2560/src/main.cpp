@@ -60,10 +60,9 @@ void setup() {
 
     requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
 
-    switchRobotState(INITIAL_SETUP);
+    switchRobotState(WAIT_FOR_NEXT_GAME);
 
     resetGridPosition(robotStartPosition);
-
 }
 
 void loop() {
@@ -314,12 +313,12 @@ void loop() {
     case GAME_OVER: {
         if (!isGridMovementFinished()) {
             updateGridNavigation();
-        }      
+        }
         switchRobotState(WAIT_FOR_NEXT_GAME);
         break;
     }
 
-    case WAIT_FOR_NEXT_GAME:{
+    case WAIT_FOR_NEXT_GAME: {
         break;
     }
 
