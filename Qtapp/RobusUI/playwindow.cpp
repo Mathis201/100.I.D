@@ -13,9 +13,9 @@ PlayWindow::PlayWindow(DeviceHandler *ble, QWidget *parent)
     connect(m_bleHandler, &DeviceHandler::valueReceived,
             this, &PlayWindow::onBleValue); //on connecte le subscribe a une fonction de playwindow
 
-    overlay = new QWidget(this);
-    overlay -> setStyleSheet("background-color: rgba(30, 30, 30, 160);");
-    overlay->hide();
+    // overlay = new QWidget(this);
+    // overlay -> setStyleSheet("background-color: rgba(30, 30, 30, 160);");
+    // overlay->hide();
 }
 
 PlayWindow::~PlayWindow()
@@ -46,7 +46,7 @@ void PlayWindow::setState(States s){
 
     switch (state) {
     case playerTurn:
-        overlay->hide();
+        //overlay->hide();
 
         qDebug() << "state playerTurn";
         ui->attaquer->setEnabled(true);
@@ -54,9 +54,9 @@ void PlayWindow::setState(States s){
         ui->turnIndicator->setText("À votre tour");
         break;
     case robusTurn:
-        overlay->setGeometry(rect());
-        overlay->raise();
-        overlay->show();
+        // overlay->setGeometry(rect());
+        // overlay->raise();
+        // overlay->show();
 
         ui->attaquer->setEnabled(false);
         ui->attaqueCoords->setEnabled(false);
@@ -70,7 +70,7 @@ void PlayWindow::setState(States s){
         // }
         // m_gameover->show();
         // this -> hide();
-        overlay->hide();
+        //overlay->hide();
 
         break;
     }
@@ -78,6 +78,7 @@ void PlayWindow::setState(States s){
 
 void PlayWindow::on_attaquer_clicked()
 {
+    //ui->myBoard->setShot(0, 0, 1);
     if (!m_bleHandler) {
         qDebug() << "m_bleHandler is NULL";
         return;
@@ -156,11 +157,11 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
     if (coordsR and resultR and resultP and Iswinner){
 
         if (robotShotResult == 0){ //update grid coté app
-            ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Hit);
+            ui->myBoard->setShot(lastRobotCoordsX, lastRobotCoordsY, 1);
         }
         else if (robotShotResult == 1){
 
-            ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Hit);
+            ui->myBoard->setShot(lastRobotCoordsX, lastRobotCoordsY, 1);
             if (state == robusTurn){
                 PlayerBoatsRemaining--;
                 ui->playerBoatsLabel->setText("Bateaux restants du joueur : " + QString::number(PlayerBoatsRemaining));

@@ -206,6 +206,7 @@ void MainWindow::on_START_clicked()
 
     m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::GridCharacteristic::UUID, convertGrid(grid).toUtf8());
     ui->Invalide->setText("Tous les bateaux sont en place");
+    ui->labelTailleBateau->setText("");
     m_PlayWindow->loadBoats(grid);
     this->hide();
     m_PlayWindow->showMaximized();
@@ -222,5 +223,11 @@ void MainWindow::onFinirGameClicked()
     firstwin -> showMaximized();
     this -> hide();
 
+}
+
+
+void MainWindow::on_Pos_blockCountChanged(int newBlockCount)
+{
+    ui->myBoard->clearPreview();
 }
 

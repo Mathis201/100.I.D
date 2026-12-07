@@ -18,8 +18,15 @@ BoardWidget::Cell BoardWidget::cell(int r, int c) const { return m_cells[r][c]; 
 
 void BoardWidget::clear()
 {
-    for (int r = 0; r < N; ++r)
-        for (int c = 0; c < N; ++c) { m_cells[r][c] = Empty; m_ids[r][c] = 0; }
+    for (int r = 0; r < N; ++r) {
+        for (int c = 0; c < N; ++c) {
+            m_cells[r][c] = Empty;
+            m_ids[r][c]   = 0;
+            m_shot[r][c]  = false;
+            m_hit[r][c]   = false;
+        }
+    }
+    m_preview.clear();
     update();
 }
 
@@ -102,9 +109,20 @@ void BoardWidget::paintEvent(QPaintEvent *)
             case Miss:
                 p.setBrush(QColor("#e8f1f8"));
                 p.setPen(Qt::NoPen);
-                p.drawEllipse(cell.center(), cs * 0.1, cs * 0.1);
+                p.drawEllipse(cell.center(), cs * 0.28, cs * 0.28);
                 break;
             default: break;
+            }
+            if (m_shot[r][c]) {
+                p.setPen(Qt::NoPen);
+                if (m_hit[r][c]) {
+                    p.setBrush(QColor("#d64545"));
+                    p.drawEllipse(cell.center(), cs * 0.22, cs * 0.22);
+                } else {
+                    p.setBrush(QColor("#e8f1f8"));
+                    p.drawEllipse(cell.center(), cs * 0.1, cs * 0.1);
+                }
+
             }
         }
     }
@@ -131,4 +149,12 @@ QColor BoardWidget::shipColor(int id) const
         "#8a9bab", "#e0a84a", "#6cc08b", "#c77dba", "#d9786c", "#5fb3c9"
     };
     return palette[(qMax(id, 1) - 1) % 6];
+}
+
+void BoardWidget::setShot(int r, int c, bool hit)
+{
+    if (r < 0 || r >= N || c < 0 || c >= N) return;
+    m_shot[r][c] = true;
+    m_hit[r][c]  = hit;
+    update();
 }

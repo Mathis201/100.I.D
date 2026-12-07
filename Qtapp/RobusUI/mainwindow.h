@@ -49,6 +49,8 @@ private slots:
 
     void onFinirGameClicked();
 
+    void on_Pos_blockCountChanged(int newBlockCount);
+
 private:
     Ui::MainWindow *ui;
 
