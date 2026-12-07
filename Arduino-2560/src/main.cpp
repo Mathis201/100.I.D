@@ -60,10 +60,9 @@ void setup() {
 
     requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
 
-    switchRobotState(INITIAL_SETUP);
+    switchRobotState(WAIT_FOR_NEXT_GAME);
 
     resetGridPosition(robotStartPosition);
-
 }
 
 void loop() {
@@ -116,15 +115,20 @@ void loop() {
 
     switch (currentRobotState) {
     case INITIAL_SETUP: {
-        resetGameManager();
-        receivedGrid = false;
-        receivedAlgorithmStrength = false;
-        gateOpened = false;
-        pinLoaded = false;
-        timerRunning = false;
-        requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
+        if (!isGridMovementFinished()) {
+            updateGridNavigation();
+        } else {
+            resetGameManager();
+            receivedGrid = false;
+            receivedAlgorithmStrength = false;
+            gateOpened = false;
+            pinLoaded = false;
+            timerRunning = false;
+            requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
 
-        switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
+            switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
+        }
+
         break;
     }
 
@@ -314,12 +318,13 @@ void loop() {
     case GAME_OVER: {
         if (!isGridMovementFinished()) {
             updateGridNavigation();
-        }      
-        switchRobotState(WAIT_FOR_NEXT_GAME);
+        } else {
+            switchRobotState(WAIT_FOR_NEXT_GAME);
+        }
         break;
     }
 
-    case WAIT_FOR_NEXT_GAME:{
+    case WAIT_FOR_NEXT_GAME: {
         break;
     }
 
