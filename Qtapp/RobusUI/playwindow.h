@@ -41,7 +41,7 @@ public:
     int playerShotResult = -1;
     int winner = -1;
 
-    void hideOverlay();
+    //void hideOverlay();
 
 private slots:
     void on_attaquer_clicked();

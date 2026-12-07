@@ -14,8 +14,8 @@ PlayWindow::PlayWindow(DeviceHandler *ble, QWidget *parent)
     connect(m_bleHandler, &DeviceHandler::valueReceived,
             this, &PlayWindow::onBleValue); //on connecte le subscribe a une fonction de playwindow
 
-    overlay = new QWidget(this);
-    overlay -> setStyleSheet("background-color: rgba(30, 30, 30, 160);");
+    //overlay = new QWidget(this);
+    //overlay -> setStyleSheet("background-color: rgba(30, 30, 30, 160);");
 }
 
 PlayWindow::~PlayWindow()
@@ -208,10 +208,10 @@ void PlayWindow:: resultRobot(int resultRobot)
     //Rdialog -> setFixedSize(500,300);
     //Rdialog -> show();
 
-    connect(Rdialog, &QDialog::finished, this, [this]() {
-        Rdialog = nullptr;
-        hideOverlay();
-    });
+    //connect(Rdialog, &QDialog::finished, this, [this]() {
+    //    Rdialog = nullptr;
+    //    hideOverlay();
+    //});
 }
 
 
@@ -238,11 +238,11 @@ void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
     Adialog -> setFixedSize(500,300);
 
 
-    if (Rdialog == nullptr) {
-        connect(Adialog, &QDialog::finished, this, [this]() {
-            hideOverlay();
-        });
-    }
+    //if (Rdialog == nullptr) {
+    //    connect(Adialog, &QDialog::finished, this, [this]() {
+    //        hideOverlay();
+    //    });
+    //}
 
     Adialog -> show();
 }

@@ -16,9 +16,9 @@ RobotDialog::RobotDialog(PlayWindow *playWin, DeviceHandler *ble, int winner, QW
 
     connect(ui->robotAttackOk, &QPushButton::clicked, this, &QDialog::accept);
 
-    connect(this, &QDialog::finished, this, [this]() {
-        this->playWin->hideOverlay();
-    });
+    //connect(this, &QDialog::finished, this, [this]() {
+    //    this->playWin->hideOverlay();
+    //});
 }
 
 RobotDialog::~RobotDialog()
