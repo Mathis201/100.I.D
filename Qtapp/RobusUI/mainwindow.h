@@ -49,6 +49,8 @@ private slots:
 
     void onFinirGameClicked();
 
+    void on_Pos_blockCountChanged(int newBlockCount);
+
 private:
     Ui::MainWindow *ui;
 
@@ -58,5 +60,9 @@ private:
     DeviceHandler *m_bleHandler = nullptr;
     GameOver *m_gameover = nullptr;
     firstwindow *firstwin = nullptr;
+
+protected:
+    bool eventFilter(QObject *obj, QEvent *event) override;
+
 };
 #endif // MAINWINDOW_H

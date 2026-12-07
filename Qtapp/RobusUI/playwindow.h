@@ -72,7 +72,10 @@ private:
     int PlayerBoatsRemaining = 5;
     int RobotBoatsRemaining = 5;
 
-    QWidget *overlay;
+    //QWidget *overlay;
+protected:
+
+    bool eventFilter(QObject *obj, QEvent *event) override;
 };
 
 #endif // PLAYWINDOW_H

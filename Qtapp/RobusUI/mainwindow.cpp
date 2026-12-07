@@ -6,6 +6,7 @@
 #include "BoardWidget.h"
 #include "gameover.h"
 #include "firstwindow.h"
+#include <QKeyEvent>
 
 using namespace std;
 
@@ -13,6 +14,7 @@ using namespace std;
     : QMainWindow(parent), ui(new Ui::MainWindow), m_bleHandler(ble)
 {
     ui->setupUi(this);
+    ui->Pos->installEventFilter(this);
     connect(ui->FinirGame, &QPushButton::clicked, this, &MainWindow::onFinirGameClicked);
     ui->difAlgo->addItems(algolevels);
     m_PlayWindow = new PlayWindow(m_bleHandler);
@@ -114,6 +116,7 @@ void MainWindow::on_Suivant_clicked()
     if (boatNum >= 5){
         ui->Suivant->setEnabled(false);
         ui->label_3->setText("Tous les bateaux sont placés");
+        ui->labelTailleBateau->setText("");
         ui->Pos->setEnabled(false);
         ui->Rotation->setEnabled(false);
         if (IsModeChosen == true){
@@ -205,7 +208,6 @@ void MainWindow::on_START_clicked()
     m_bleHandler->writeValue(GameInfoService::UUID, GameInfoService::AlgorithmStrengthCharacteristic::UUID, payload); //0 facile, 1 normal, 2 difficile
 
     m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::GridCharacteristic::UUID, convertGrid(grid).toUtf8());
-    ui->Invalide->setText("Tous les bateaux sont en place");
     m_PlayWindow->loadBoats(grid);
     this->hide();
     m_PlayWindow->showMaximized();
@@ -224,3 +226,20 @@ void MainWindow::onFinirGameClicked()
 
 }
 
+
+void MainWindow::on_Pos_blockCountChanged(int newBlockCount)
+{
+    ui->myBoard->clearPreview();
+}
+
+bool MainWindow::eventFilter(QObject *obj, QEvent *event)
+{
+    if (obj == ui->Pos && event->type() == QEvent::KeyPress) {
+        auto *key = static_cast<QKeyEvent *>(event);
+        if (key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter) {
+            ui->Suivant->click();   // your place/preview button
+            return true;            // swallow the key so no line break is added
+        }
+    }
+    return QMainWindow::eventFilter(obj, event);
+}

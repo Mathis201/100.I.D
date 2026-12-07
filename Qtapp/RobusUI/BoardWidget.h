@@ -21,6 +21,8 @@ public:
 
     void setShip(int row, int col, int boatId);   // boatId >= 1
 
+    void setShot(int row, int col, bool hit);
+
 signals:
     void cellClicked(int row, int col);
     void cellHovered(int row, int col);
@@ -41,4 +43,7 @@ private:
 
     int m_ids[N][N] = {};
     QColor shipColor(int id) const;
+
+    bool m_shot[N][N] = {};
+    bool m_hit[N][N]  = {};
 };

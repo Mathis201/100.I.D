@@ -22,7 +22,7 @@ float Deriv = 0;
 bool First = true;
 unsigned long Now = millis();
 
-constexpr float maxOutput = 0.5;
+constexpr float maxOutput = 0.55;
 
 void Follow_line() {
     Capteurs Valeurs = Binary_Conversion();

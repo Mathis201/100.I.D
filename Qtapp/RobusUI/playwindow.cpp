@@ -10,6 +10,7 @@ PlayWindow::PlayWindow(DeviceHandler *ble, QWidget *parent)
     : QDialog(parent), ui(new Ui::PlayWindow), m_bleHandler(ble)
 {
     ui->setupUi(this);
+    ui->attaqueCoords->installEventFilter(this);
     connect(m_bleHandler, &DeviceHandler::valueReceived,
             this, &PlayWindow::onBleValue); //on connecte le subscribe a une fonction de playwindow
 
@@ -45,7 +46,7 @@ void PlayWindow::setState(States s){
 
     switch (state) {
     case playerTurn:
-        overlay->hide();
+        //overlay->hide();
 
         qDebug() << "state playerTurn";
         ui->attaquer->setEnabled(true);
@@ -53,9 +54,9 @@ void PlayWindow::setState(States s){
         ui->turnIndicator->setText("À votre tour");
         break;
     case robusTurn:
-        overlay->setGeometry(rect());
-        overlay->raise();
-        overlay->show();
+        // overlay->setGeometry(rect());
+        // overlay->raise();
+        // overlay->show();
 
         ui->attaquer->setEnabled(false);
         ui->attaqueCoords->setEnabled(false);
@@ -69,7 +70,7 @@ void PlayWindow::setState(States s){
         // }
         // m_gameover->show();
         // this -> hide();
-        overlay->hide();
+        //overlay->hide();
 
         break;
     }
@@ -77,6 +78,7 @@ void PlayWindow::setState(States s){
 
 void PlayWindow::on_attaquer_clicked()
 {
+    //ui->myBoard->setShot(0, 0, 1);
     if (!m_bleHandler) {
         qDebug() << "m_bleHandler is NULL";
         return;
@@ -155,11 +157,11 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
     if (coordsR and resultR and resultP and Iswinner){
 
         if (robotShotResult == 0){ //update grid coté app
-            ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Hit);
+            ui->myBoard->setShot(lastRobotCoordsX, lastRobotCoordsY, 1);
         }
         else if (robotShotResult == 1){
 
-            ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Hit);
+            ui->myBoard->setShot(lastRobotCoordsX, lastRobotCoordsY, 1);
             if (state == robusTurn){
                 PlayerBoatsRemaining--;
                 ui->playerBoatsLabel->setText("Bateaux restants du joueur : " + QString::number(PlayerBoatsRemaining));
@@ -245,9 +247,14 @@ void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
     Adialog -> show();
 }
 
-
-
-void PlayWindow::hideOverlay() //fonction pour fermer le overlay
+bool PlayWindow::eventFilter(QObject *obj, QEvent *event)
 {
-    overlay->hide();
+    if (obj == ui->attaqueCoords && event->type() == QEvent::KeyPress) {
+        auto *key = static_cast<QKeyEvent *>(event);
+        if (key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter) {
+            ui->attaquer->click();   // your place/preview button
+            return true;            // swallow the key so no line break is added
+        }
+    }
+    return QDialog::eventFilter(obj, event);
 }
