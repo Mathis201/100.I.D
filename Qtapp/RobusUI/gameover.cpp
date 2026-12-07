@@ -43,8 +43,5 @@ void GameOver::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value){
         ui->labelResult->setText("DÉFAITE, Meilleure chance la prochaine fois !");
     }
 
-
-
-
 }
 

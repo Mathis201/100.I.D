@@ -10,7 +10,7 @@ BoardWidget::BoardWidget(QWidget *parent) : QWidget(parent)
 
 double BoardWidget::cellSize() const
 {
-    return qMin(width(), height()) / double(N + 1);   // +1 for the A-J / 1-10 labels
+    return qMax(1.0, qMin(width(), height()) / double(N + 1));
 }
 
 void BoardWidget::setCell(int r, int c, Cell s) { m_cells[r][c] = s; update(); }
@@ -52,6 +52,8 @@ void BoardWidget::mouseMoveEvent(QMouseEvent *e)
 
 void BoardWidget::paintEvent(QPaintEvent *)
 {
+    if (!isVisible() || width() < 10 || height() < 10)
+        return;
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
     const double cs = cellSize();

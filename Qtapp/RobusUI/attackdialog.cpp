@@ -27,7 +27,10 @@ AttackDialog::~AttackDialog()
         }
         GOwindow -> showMaximized();
     }
-    else robotPopUp->show();
+    else{
+            robotPopUp -> setFixedSize(500,300);
+            robotPopUp->show();
+    }
 }
 
 void AttackDialog::setResultAttack(int attResult, QString attcoords)

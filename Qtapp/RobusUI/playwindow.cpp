@@ -193,7 +193,7 @@ void PlayWindow:: resultRobot(int resultRobot)
     Rdialog -> setResultRobot(resultRobot, coords);
     Rdialog -> setAttribute (Qt:: WA_DeleteOnClose);
     Rdialog -> setModal(true);
-    Rdialog -> setFixedSize(500,300);
+    //Rdialog -> setFixedSize(500,300);
     //Rdialog -> show();
 }
 
