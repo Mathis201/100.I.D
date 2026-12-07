@@ -19,6 +19,7 @@ enum RobotState {
     REGISTER_PLAYER_SHOT,
     MANAGE_ROBOT_SHOT,
     GAME_OVER,
+    WAIT_FOR_NEXT_GAME,
 };
 
 constexpr int dropperMovementDelay = 1500;
@@ -60,6 +61,9 @@ void setup() {
     requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
 
     switchRobotState(INITIAL_SETUP);
+
+    resetGridPosition(robotStartPosition);
+
 }
 
 void loop() {
@@ -123,8 +127,6 @@ void loop() {
         pinLoaded = false;
         timerRunning = false;
         requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
-
-        resetGridPosition(robotStartPosition);
 
         switchRobotState(WAIT_FOR_GRID_AND_ALGORITHM);
         break;
@@ -317,7 +319,11 @@ void loop() {
         if (!isGridMovementFinished()) {
             updateGridNavigation();
         }      
-        switchRobotState(INITIAL_SETUP);
+        switchRobotState(WAIT_FOR_NEXT_GAME);
+        break;
+    }
+
+    case WAIT_FOR_NEXT_GAME:{
         break;
     }
 
