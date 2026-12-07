@@ -78,7 +78,7 @@ void loop() {
         }
     }
 
-    if (ROBUS_IsBumper(LEFT)) {
+    if (ROBUS_IsBumper(RIGHT)) {
         resetGridPosition(robotStartPosition);
     }
 
@@ -88,12 +88,12 @@ void loop() {
     //     }
     // }
 
-    // if (ROBUS_IsBumper(LEFT)) {
+    // if (ROBUS_IsBumper(RIGHT)) {
     //     testPuckDrop(RED);
     // }
 
     if (ROBUS_IsBumper(REAR)) {
-        testPuckDrop(WHITE);
+        runGridNavTests();
     }
 
     // if (ROBUS_IsBumper(REAR)) {
@@ -109,10 +109,6 @@ void loop() {
     // if (ROBUS_IsBumper(RIGHT) && (currentRobotState != INITIAL_SETUP && currentRobotState != MOVE_TO_PLAYER_SHOT)) {
     //     switchRobotState(INITIAL_SETUP);
     // }
-
-    if (ROBUS_IsBumper(RIGHT)) {
-        runGridNavTests();
-    }
 
     switch (currentRobotState) {
     case INITIAL_SETUP: {
@@ -316,7 +312,7 @@ void loop() {
     case GAME_OVER: {
         if (!isGridMovementFinished()) {
             updateGridNavigation();
-        }      
+        }
         switchRobotState(INITIAL_SETUP);
         break;
     }

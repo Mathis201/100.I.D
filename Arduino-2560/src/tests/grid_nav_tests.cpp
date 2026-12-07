@@ -2,6 +2,7 @@
 #include "Arduino.h"
 #include "grid/grid_navigation.h"
 #include "motors/motor_management.h"
+#include "motors/servo_management.h"
 #include "sensors/line_follower.h"
 
 void runTestUntilOver() {
@@ -45,7 +46,14 @@ void leaveGridToRightNormalTest() {
     requestPinDropPosition(GridCoord{3, 6});
     runTestUntilOver();
 
-    delay(2000);
+    delay(1500);
+    sendPlateToPosition(PlatePosition::WHITE);
+    delay(1000);
+    sendPlateToPosition(PlatePosition::MIDDLE);
+    delay(1000);
+    sendGateToPosition(GatePosition::OPEN);
+    delay(1000);
+    sendGateToPosition(GatePosition::CLOSE);
 
     requestLeaveGrid();
     runTestUntilOver();
@@ -112,11 +120,11 @@ void dropFromRightToOppositeAndLeave() {
 }
 
 void runGridNavTests() {
-    turn90Test();
+    // turn90Test();
     // turn180Test();
     // turn270Test();
 
-    // leaveGridToRightNormalTest();
+    leaveGridToRightNormalTest();
     // leaveGridToRightBottomTest();
 
     // leaveGridToLeftNormalTest();

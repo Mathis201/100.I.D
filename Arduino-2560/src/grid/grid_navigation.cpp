@@ -1,19 +1,24 @@
 #include "grid_navigation.h"
 #include "Arduino.h"
+#include "Grille-Position/PID_follow_line.h"
 #include "game_defs.h"
 #include "motors/motor_management.h"
 #include "movement/line_movement.h"
 #include "movement/turn_movement.h"
+#include "sensors/line_follower.h"
 
 enum class GridNavigationState {
+    FIND_FORWARD_LINE,
     TURN_TO_Y,
     MOVE_TO_Y,
     TURN_TO_X,
     MOVE_TO_X,
-    // TURN_TO_FINAL,
+    FINAL_MOVE_FORWARD,
     AT_TARGET,
     FINISHED
 };
+
+constexpr float kFinalForwardDistance = 135;
 
 static Position currentPosition;
 static GridNavigationState currentNavigationState;
@@ -23,6 +28,11 @@ static GridCoord finalTargetCoords;
 
 static GridNavigationState lastNavigationState;
 static bool justSwitchedState;
+
+static bool needEndForwardOffset;
+
+static float forwardOffsetStartDistanceLeft;
+static float forwardOffsetStartDistanceRight;
 
 static RobotOrientation getNextXOrientation(GridCoord currentCoords, GridCoord targetCoords) {
     if (currentCoords.x == targetCoords.x) {
@@ -45,12 +55,12 @@ static RobotOrientation getNextYOrientation(GridCoord currentCoords, GridCoord t
 }
 
 static GridCoord getPinDropCoord(GridCoord pinCoord, int startX) {
-    // if leftmost, offset by two to the right
+    // if leftmost, offset by one to the right
     if (startX == -1) {
-        return GridCoord{pinCoord.x + 2, pinCoord.y};
-        // if rightmost, offset by two to the left
+        return GridCoord{pinCoord.x + 1, pinCoord.y};
+        // if rightmost, offset by one to the left
     } else if (startX == kGridSize) {
-        return GridCoord{pinCoord.x - 2, pinCoord.y};
+        return GridCoord{pinCoord.x - 1, pinCoord.y};
     }
 
     return GridCoord{-1, 0};
@@ -82,6 +92,7 @@ void requestPinDropPosition(GridCoord pinCoords) {
     }
 
     switchNavigationState(GridNavigationState::TURN_TO_Y);
+    needEndForwardOffset = true;
     lastNavigationState = currentNavigationState;
     justSwitchedState = true;
 }
@@ -114,7 +125,9 @@ void requestLeaveGrid() {
     currentTargetCoords = GridCoord{xTarget, currentPosition.coordinates.y};
     finalTargetCoords = GridCoord{xTarget, finalY};
 
-    switchNavigationState(GridNavigationState::TURN_TO_Y);
+    // because stopped between two squares, force to find forward line before anything else
+    switchNavigationState(GridNavigationState::FIND_FORWARD_LINE);
+    needEndForwardOffset = false;
     lastNavigationState = currentNavigationState;
     justSwitchedState = true;
 }
@@ -126,17 +139,32 @@ void switchToNextTargetState() {
         currentTargetCoords = finalTargetCoords;
         switchNavigationState(GridNavigationState::TURN_TO_Y);
     } else {
-        // // if finished outside of grid, turn to avoid covering the grid
-        // if (currentPosition.coordinates.x == -1 || currentPosition.coordinates.x == kGridSize) {
-        //     currentNavigationState = GridNavigationState::TURN_TO_FINAL;
-        // } else {
-        switchNavigationState(GridNavigationState::AT_TARGET);
-        // }
+        // if at final, but need forward offset
+        if (needEndForwardOffset) {
+            switchNavigationState(GridNavigationState::FINAL_MOVE_FORWARD);
+        } else {
+            switchNavigationState(GridNavigationState::AT_TARGET);
+        }
     }
 }
 
 void updateGridNavigation() {
     switch (currentNavigationState) {
+    case GridNavigationState::FIND_FORWARD_LINE: {
+        Follow_line();
+
+        if (isLineDetectedLeft(ton::black) &&
+            isLineDetectedRight(ton::black)) {
+            if (currentPosition.orientation == RobotOrientation::X_POSITIVE) {
+                currentPosition.coordinates.x += 1;
+            } else if (currentPosition.orientation == RobotOrientation::X_NEGATIVE) {
+                currentPosition.coordinates.x -= 1;
+            }
+            switchNavigationState(GridNavigationState::TURN_TO_Y);
+        }
+        break;
+    }
+
     case GridNavigationState::TURN_TO_Y: {
         if (justSwitchedState) {
             RobotOrientation desiredOrientation = getNextYOrientation(currentPosition.coordinates, currentTargetCoords);
@@ -214,20 +242,20 @@ void updateGridNavigation() {
 
         break;
     }
-    // case GridNavigationState::TURN_TO_FINAL: {
-    //     if (justSwitchedState) {
-    //         // always turn to face upwards
-    //         initTurnMovement(currentPosition.orientation, RobotOrientation::Y_NEGATIVE);
-    //     }
+    case GridNavigationState::FINAL_MOVE_FORWARD: {
+        if (justSwitchedState) {
+            forwardOffsetStartDistanceLeft = getLeftMotorPosition();
+            forwardOffsetStartDistanceRight = getRightMotorPosition();
+        }
 
-    //     updateTurnMovement();
+        Follow_line();
 
-    //     if (isTurnMovementDone()) {
-    //         currentPosition.orientation = getTurnMovementEndOrientation();
-    //         currentNavigationState = GridNavigationState::AT_TARGET;
-    //     }
-    //     break;
-    // }
+        if ((getLeftMotorPosition() - forwardOffsetStartDistanceLeft) >= kFinalForwardDistance &&
+            (getRightMotorPosition() - forwardOffsetStartDistanceRight) >= kFinalForwardDistance) {
+            switchNavigationState(GridNavigationState::AT_TARGET);
+        }
+        break;
+    }
     case GridNavigationState::AT_TARGET: {
         stopMotors();
         switchNavigationState(GridNavigationState::FINISHED);
