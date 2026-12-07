@@ -71,6 +71,9 @@ private:
     int RobotBoatsRemaining = 5;
 
     //QWidget *overlay;
+protected:
+
+    bool eventFilter(QObject *obj, QEvent *event) override;
 };
 
 #endif // PLAYWINDOW_H

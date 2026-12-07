@@ -10,6 +10,7 @@ PlayWindow::PlayWindow(DeviceHandler *ble, QWidget *parent)
     : QDialog(parent), ui(new Ui::PlayWindow), m_bleHandler(ble)
 {
     ui->setupUi(this);
+    ui->attaqueCoords->installEventFilter(this);
     connect(m_bleHandler, &DeviceHandler::valueReceived,
             this, &PlayWindow::onBleValue); //on connecte le subscribe a une fonction de playwindow
 
@@ -236,4 +237,16 @@ void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
     //     });
     // }
     Adialog -> show();
+}
+
+bool PlayWindow::eventFilter(QObject *obj, QEvent *event)
+{
+    if (obj == ui->attaqueCoords && event->type() == QEvent::KeyPress) {
+        auto *key = static_cast<QKeyEvent *>(event);
+        if (key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter) {
+            ui->attaquer->click();   // your place/preview button
+            return true;            // swallow the key so no line break is added
+        }
+    }
+    return QDialog::eventFilter(obj, event);
 }

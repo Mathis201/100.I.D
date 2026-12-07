@@ -6,6 +6,7 @@
 #include "BoardWidget.h"
 #include "gameover.h"
 #include "firstwindow.h"
+#include <QKeyEvent>
 
 using namespace std;
 
@@ -13,6 +14,7 @@ using namespace std;
     : QMainWindow(parent), ui(new Ui::MainWindow), m_bleHandler(ble)
 {
     ui->setupUi(this);
+    ui->Pos->installEventFilter(this);
     connect(ui->FinirGame, &QPushButton::clicked, this, &MainWindow::onFinirGameClicked);
     ui->difAlgo->addItems(algolevels);
     m_PlayWindow = new PlayWindow(m_bleHandler);
@@ -230,3 +232,14 @@ void MainWindow::on_Pos_blockCountChanged(int newBlockCount)
     ui->myBoard->clearPreview();
 }
 
+bool MainWindow::eventFilter(QObject *obj, QEvent *event)
+{
+    if (obj == ui->Pos && event->type() == QEvent::KeyPress) {
+        auto *key = static_cast<QKeyEvent *>(event);
+        if (key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter) {
+            ui->Suivant->click();   // your place/preview button
+            return true;            // swallow the key so no line break is added
+        }
+    }
+    return QMainWindow::eventFilter(obj, event);
+}
