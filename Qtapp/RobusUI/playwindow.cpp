@@ -15,7 +15,6 @@ PlayWindow::PlayWindow(DeviceHandler *ble, QWidget *parent)
 
     overlay = new QWidget(this);
     overlay -> setStyleSheet("background-color: rgba(30, 30, 30, 160);");
-    overlay->hide();
 }
 
 PlayWindow::~PlayWindow()
@@ -209,30 +208,46 @@ void PlayWindow:: resultRobot(int resultRobot)
 
     connect(Rdialog, &QDialog::finished, this, [this]() {
         Rdialog = nullptr;
-
-        if (winner == 0)
-            setState(playerTurn);
-        else
-            setState(gameFinished);
+        hideOverlay();
     });
 }
 
+
+
 void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
 {
-    // overlay->setGeometry(rect());
-    // overlay->raise();
-    // overlay->show();
 
     AttackDialog *Adialog = new AttackDialog(Rdialog, this, m_bleHandler, winner,this);
     Adialog -> setResultAttack(resultAttack, playerAttacks.right(2));
     Adialog -> setAttribute (Qt:: WA_DeleteOnClose);
     Adialog -> setModal(true);
+
+
+    double size = qMin(ui->myBoard->width(), ui->myBoard->height());
+    double cs = size / 9.0;
+
+    QPoint anchor = ui->myBoard->mapToGlobal(
+        QPoint(int(cs * 5), int(cs * 5))
+        );
+    Adialog->move(
+        anchor.x() - Adialog->width() / 2 + 140,
+        anchor.y() - Adialog->height() /2
+        );
     Adialog -> setFixedSize(500,300);
 
-    // if (Rdialog == nullptr){
-    //     connect(Adialog, &QDialog::finished, this, [this]() {
-    //         overlay->hide();
-    //     });
-    // }
+
+    if (Rdialog == nullptr) {
+        connect(Adialog, &QDialog::finished, this, [this]() {
+            hideOverlay();
+        });
+    }
+
     Adialog -> show();
+}
+
+
+
+void PlayWindow::hideOverlay() //fonction pour fermer le overlay
+{
+    overlay->hide();
 }
