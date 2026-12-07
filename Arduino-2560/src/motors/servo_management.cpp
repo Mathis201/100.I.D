@@ -7,8 +7,8 @@ constexpr int indexPlate = 1; // Servo pour choisir quel pastille rouge ou blanc
 constexpr int kPlateWhiteAngle = 40;
 constexpr int kPlateMiddleAngle = 85;
 constexpr int kPlateRedAngle = 140;
-constexpr int kGateOpen = 115;
-constexpr int kGateClose = 155;
+constexpr int kGateOpen = 60;
+constexpr int kGateClose = 95;
 
 constexpr int kMiddleMovementOffset = 5;
 

@@ -55,11 +55,11 @@ void setup() {
     audio_init(15);
     initLineSensor();
     initServo();
-    initSerialManager(Serial);
+    initSerialManager(Serial1);
 
     requestSendMessage("1", SerialMessageID::IS_RESET_REQUESTED); // ask ESP to reset bluetooth characteristics
 
-    switchRobotState(GAME_OVER);
+    switchRobotState(INITIAL_SETUP);
 }
 
 void loop() {
@@ -89,20 +89,12 @@ void loop() {
     // }
 
     // if (ROBUS_IsBumper(LEFT)) {
-    //     sendPlateToPosition(PlatePosition::MIDDLE);
-    //     delay(500);
-    //     sendPlateToPosition(PlatePosition::WHITE);
-    //     delay(500);
-    //     sendPlateToPosition(PlatePosition::MIDDLE);
-    // }
-
-    // if (ROBUS_IsBumper(LEFT)) {
     //     testPuckDrop(RED);
     // }
 
-    // if (ROBUS_IsBumper(RIGHT)) {
-    //     testPuckDrop(WHITE);
-    // }
+    if (ROBUS_IsBumper(REAR)) {
+        testPuckDrop(WHITE);
+    }
 
     // if (ROBUS_IsBumper(REAR)) {
     //     testDropPuckSequence();
@@ -287,6 +279,7 @@ void loop() {
                         requestSendMessage(dataToString(GridCoord{0, 0}, SerialMessageID::ROBOT_LAST_SHOT_COORDS), SerialMessageID::ROBOT_LAST_SHOT_COORDS);
                         requestSendMessage(dataToString(ShotResult::MISS, SerialMessageID::ROBOT_LAST_SHOT_RESULT), SerialMessageID::ROBOT_LAST_SHOT_RESULT);
 
+                        requestLeaveGrid();
                         switchRobotState(GAME_OVER);
                     } else {
                         switchRobotState(MANAGE_ROBOT_SHOT);
@@ -310,17 +303,21 @@ void loop() {
         // need to send game winner whether robot wins or not
         requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER), SerialMessageID::GAME_WINNER);
 
+        requestLeaveGrid();
+
         if (winner != GameWinner::NONE) {
             switchRobotState(GAME_OVER);
         } else {
-            requestLeaveGrid();
             switchRobotState(WAIT_FOR_PLAYER_SHOT);
         }
         break;
     }
 
     case GAME_OVER: {
-        // TODO: send robot to initial spot
+        if (!isGridMovementFinished()) {
+            updateGridNavigation();
+        }      
+        switchRobotState(INITIAL_SETUP);
         break;
     }
 
