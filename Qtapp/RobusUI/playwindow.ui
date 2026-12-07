@@ -152,16 +152,43 @@ QLineEdit, QTextEdit, QPlainTextEdit {
         </layout>
        </item>
        <item>
-        <widget class="QLabel" name="playerBoatsLabel">
+        <widget class="QLabel" name="Invalide">
+         <property name="font">
+          <font>
+           <pointsize>30</pointsize>
+          </font>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">#Invalide {color: rgb(255, 0, 0)
+}
+</string>
+         </property>
          <property name="text">
-          <string>Bateaux restants du joueur: </string>
+          <string/>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="playerBoatsLabel">
+         <property name="font">
+          <font>
+           <pointsize>20</pointsize>
+          </font>
+         </property>
+         <property name="text">
+          <string>Bateaux restants du joueur: 5</string>
          </property>
         </widget>
        </item>
        <item>
         <widget class="QLabel" name="robotBoatsLabel">
+         <property name="font">
+          <font>
+           <pointsize>20</pointsize>
+          </font>
+         </property>
          <property name="text">
-          <string>Bateaux restants du robot:</string>
+          <string>Bateaux restants du robot: 5</string>
          </property>
         </widget>
        </item>
@@ -217,13 +244,6 @@ QLineEdit, QTextEdit, QPlainTextEdit {
       </widget>
      </item>
     </layout>
-   </item>
-   <item>
-    <widget class="QLabel" name="Invalide">
-     <property name="text">
-      <string/>
-     </property>
-    </widget>
    </item>
   </layout>
  </widget>

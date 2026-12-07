@@ -79,7 +79,7 @@ void PlayWindow::on_attaquer_clicked()
         return;
     }
     else if (playerAttacks.contains(coords, Qt::CaseInsensitive)){
-        ui->Invalide->setText("Coordonnée déjà utilisées");
+        ui->Invalide->setText("Coordonnée déjà attaquée");
         return;
     }
     else {
