@@ -12,6 +12,10 @@ PlayWindow::PlayWindow(DeviceHandler *ble, QWidget *parent)
     ui->setupUi(this);
     connect(m_bleHandler, &DeviceHandler::valueReceived,
             this, &PlayWindow::onBleValue); //on connecte le subscribe a une fonction de playwindow
+
+    overlay = new QWidget(this);
+    overlay -> setStyleSheet("background-color: rgba(30, 30, 30, 160);");
+    overlay->hide();
 }
 
 PlayWindow::~PlayWindow()
@@ -42,12 +46,18 @@ void PlayWindow::setState(States s){
 
     switch (state) {
     case playerTurn:
+        overlay->hide();
+
         qDebug() << "state playerTurn";
         ui->attaquer->setEnabled(true);
         ui->attaqueCoords->setEnabled(true);
         ui->turnIndicator->setText("À votre tour");
         break;
     case robusTurn:
+        overlay->setGeometry(rect());
+        overlay->raise();
+        overlay->show();
+
         ui->attaquer->setEnabled(false);
         ui->attaqueCoords->setEnabled(false);
         ui->turnIndicator->setText("Tour du robot, attendez le résulat");
@@ -60,6 +70,7 @@ void PlayWindow::setState(States s){
         // }
         // m_gameover->show();
         // this -> hide();
+        overlay->hide();
 
         break;
     }
@@ -195,14 +206,33 @@ void PlayWindow:: resultRobot(int resultRobot)
     Rdialog -> setModal(true);
     //Rdialog -> setFixedSize(500,300);
     //Rdialog -> show();
+
+    connect(Rdialog, &QDialog::finished, this, [this]() {
+        Rdialog = nullptr;
+
+        if (winner == 0)
+            setState(playerTurn);
+        else
+            setState(gameFinished);
+    });
 }
 
 void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
 {
+    // overlay->setGeometry(rect());
+    // overlay->raise();
+    // overlay->show();
+
     AttackDialog *Adialog = new AttackDialog(Rdialog, this, m_bleHandler, winner,this);
     Adialog -> setResultAttack(resultAttack, playerAttacks.right(2));
     Adialog -> setAttribute (Qt:: WA_DeleteOnClose);
     Adialog -> setModal(true);
     Adialog -> setFixedSize(500,300);
+
+    // if (Rdialog == nullptr){
+    //     connect(Adialog, &QDialog::finished, this, [this]() {
+    //         overlay->hide();
+    //     });
+    // }
     Adialog -> show();
 }
