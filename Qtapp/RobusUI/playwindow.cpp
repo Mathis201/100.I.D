@@ -14,8 +14,9 @@ PlayWindow::PlayWindow(DeviceHandler *ble, QWidget *parent)
     connect(m_bleHandler, &DeviceHandler::valueReceived,
             this, &PlayWindow::onBleValue); //on connecte le subscribe a une fonction de playwindow
 
-    //overlay = new QWidget(this);
-    //overlay -> setStyleSheet("background-color: rgba(30, 30, 30, 160);");
+    overlay = new QWidget(this);
+    overlay -> setStyleSheet("background-color: rgba(30, 30, 30, 160);");
+    overlay->hide();
 }
 
 PlayWindow::~PlayWindow()
@@ -54,9 +55,9 @@ void PlayWindow::setState(States s){
         ui->turnIndicator->setText("À votre tour");
         break;
     case robusTurn:
-        // overlay->setGeometry(rect());
-        // overlay->raise();
-        // overlay->show();
+        overlay->setGeometry(rect());
+        overlay->raise();
+        overlay->show();
 
         ui->attaquer->setEnabled(false);
         ui->attaqueCoords->setEnabled(false);
@@ -208,10 +209,10 @@ void PlayWindow:: resultRobot(int resultRobot)
     //Rdialog -> setFixedSize(500,300);
     //Rdialog -> show();
 
-    //connect(Rdialog, &QDialog::finished, this, [this]() {
-    //    Rdialog = nullptr;
-    //    hideOverlay();
-    //});
+    connect(Rdialog, &QDialog::finished, this, [this]() {
+        Rdialog = nullptr;
+        hideOverlay();
+    });
 }
 
 
@@ -238,11 +239,14 @@ void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
     Adialog -> setFixedSize(500,300);
 
 
-    //if (Rdialog == nullptr) {
-    //    connect(Adialog, &QDialog::finished, this, [this]() {
-    //        hideOverlay();
-    //    });
-    //}
+    if (Rdialog == nullptr) {
+        connect(Adialog, &QDialog::finished, this, [this]() {
+            hideOverlay();
+        });
+    }
+
+    overlay->raise();
+    overlay->show();
 
     Adialog -> show();
 }
@@ -257,4 +261,9 @@ bool PlayWindow::eventFilter(QObject *obj, QEvent *event)
         }
     }
     return QDialog::eventFilter(obj, event);
+}
+
+void PlayWindow::hideOverlay()
+{
+    overlay->hide();
 }

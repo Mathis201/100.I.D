@@ -41,7 +41,7 @@ public:
     int playerShotResult = -1;
     int winner = -1;
 
-    //void hideOverlay();
+    void hideOverlay();
 
 private slots:
     void on_attaquer_clicked();
@@ -72,7 +72,7 @@ private:
     int PlayerBoatsRemaining = 5;
     int RobotBoatsRemaining = 5;
 
-    //QWidget *overlay;
+    QWidget *overlay;
 protected:
 
     bool eventFilter(QObject *obj, QEvent *event) override;
