@@ -114,6 +114,7 @@ void MainWindow::on_Suivant_clicked()
     if (boatNum >= 5){
         ui->Suivant->setEnabled(false);
         ui->label_3->setText("Tous les bateaux sont placés");
+        ui->labelTailleBateau->setText("");
         ui->Pos->setEnabled(false);
         ui->Rotation->setEnabled(false);
         if (IsModeChosen == true){
@@ -205,8 +206,6 @@ void MainWindow::on_START_clicked()
     m_bleHandler->writeValue(GameInfoService::UUID, GameInfoService::AlgorithmStrengthCharacteristic::UUID, payload); //0 facile, 1 normal, 2 difficile
 
     m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::GridCharacteristic::UUID, convertGrid(grid).toUtf8());
-    ui->Invalide->setText("Tous les bateaux sont en place");
-    ui->labelTailleBateau->setText("");
     m_PlayWindow->loadBoats(grid);
     this->hide();
     m_PlayWindow->showMaximized();
