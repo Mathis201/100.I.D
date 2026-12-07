@@ -46,8 +46,6 @@ public:
 private slots:
     void on_attaquer_clicked();
 
-    void on_playerTurn_clicked();
-
 private:
     Ui::PlayWindow *ui;
 

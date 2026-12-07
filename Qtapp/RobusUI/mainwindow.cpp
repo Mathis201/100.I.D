@@ -256,7 +256,7 @@ void MainWindow::on_Random_clicked()
             if (grid[r][c] > 0)
                 ui->myBoard->setShip(r, c, grid[r][c]);
 
-    ui->Suivant->setEnabled(false)
+    ui->Suivant->setEnabled(false);
     boatNum = 5;
     apercuClicked = false;
 }

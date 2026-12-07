@@ -78,11 +78,6 @@ void PlayWindow::setState(States s){
 
 void PlayWindow::on_attaquer_clicked()
 {
-    //ui->myBoard->setShot(0, 0, 1);
-    if (!m_bleHandler) {
-        qDebug() << "m_bleHandler is NULL";
-        return;
-    }
     QString coords = ui->attaqueCoords->toPlainText().trimmed();
     static const QRegularExpression coordRegex("^[a-hA-H][1-8]$");
 
@@ -98,7 +93,7 @@ void PlayWindow::on_attaquer_clicked()
         ui->attaqueCoords->clear();
         playerAttacks += coords;
         qDebug() << playerAttacks;
-        ui->Invalide->setText("");
+
         m_bleHandler->writeValue(PlayerInfoService::UUID, PlayerInfoService::LastShotCoordsCharacteristic::UUID, coords.toUpper().toUtf8()); //send player attack coords
         setState(robusTurn);
     }
@@ -218,6 +213,7 @@ void PlayWindow:: resultRobot(int resultRobot)
 
 void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
 {
+    ui->Invalide->setText("");
 
     AttackDialog *Adialog = new AttackDialog(Rdialog, this, m_bleHandler, winner,this);
     Adialog -> setResultAttack(resultAttack, playerAttacks.right(2));
