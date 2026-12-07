@@ -104,22 +104,16 @@ void requestLeaveGrid() {
     // move to rightmost or leftmost square based on orientation
     if (currentPosition.orientation == RobotOrientation::X_POSITIVE) {
         xTarget = kGridSize;
-        // prioritize moving 1 towards positive y (means turning right),
-        // but if can't because at end then go 1 towards negative
-        if (currentPosition.coordinates.y == kGridSize - 1) {
-            finalY = currentPosition.coordinates.y - 1;
-        } else {
-            finalY = currentPosition.coordinates.y + 1;
-        }
     } else {
         xTarget = -1;
-        // prioritize moving 1 towards negative y (means turning right),
-        // but if can't because at end then go 1 towards positive
-        if (currentPosition.coordinates.y == 0) {
-            finalY = currentPosition.coordinates.y + 1;
-        } else {
-            finalY = currentPosition.coordinates.y - 1;
-        }
+    }
+
+    // prioritize moving 1 towards positive y (facing player),
+    // but if can't because at end then go 1 towards negative
+    if (currentPosition.coordinates.y == kGridSize - 1) {
+        finalY = currentPosition.coordinates.y - 1;
+    } else {
+        finalY = currentPosition.coordinates.y + 1;
     }
 
     currentTargetCoords = GridCoord{xTarget, currentPosition.coordinates.y};

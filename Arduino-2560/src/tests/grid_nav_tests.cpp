@@ -46,14 +46,7 @@ void leaveGridToRightNormalTest() {
     requestPinDropPosition(GridCoord{3, 6});
     runTestUntilOver();
 
-    delay(1500);
-    sendPlateToPosition(PlatePosition::WHITE);
-    delay(1000);
-    sendPlateToPosition(PlatePosition::MIDDLE);
-    delay(1000);
-    sendGateToPosition(GatePosition::OPEN);
-    delay(1000);
-    sendGateToPosition(GatePosition::CLOSE);
+    delay(2000);
 
     requestLeaveGrid();
     runTestUntilOver();
@@ -83,10 +76,10 @@ void leaveGridToLeftNormalTest() {
     runTestUntilOver();
 }
 
-void leaveGridToLeftTopTest() {
+void leaveGridToLeftBottomTest() {
     resetGridPosition(Position{{8, 7}, RobotOrientation::Y_NEGATIVE});
 
-    requestPinDropPosition(GridCoord{3, 0});
+    requestPinDropPosition(GridCoord{3, 7});
     runTestUntilOver();
 
     delay(2000);
@@ -128,7 +121,7 @@ void runGridNavTests() {
     // leaveGridToRightBottomTest();
 
     // leaveGridToLeftNormalTest();
-    // leaveGridToLeftTopTest();
+    // leaveGridToLeftBottomTest();
 
     // dropFromLeftToOppositeAndLeave();
     // dropFromRightToOppositeAndLeave();
