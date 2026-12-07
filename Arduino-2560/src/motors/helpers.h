@@ -6,7 +6,7 @@ static int orientationToDegrees(RobotOrientation orientation) {
     case RobotOrientation::Y_NEGATIVE:
         return 0;
     case RobotOrientation::X_NEGATIVE:
-        return 90;
+        return -270;
     case RobotOrientation::X_POSITIVE:
         return -90;
     case RobotOrientation::Y_POSITIVE:
@@ -21,10 +21,8 @@ static int getOrientationDegreeDelta(RobotOrientation currentOrientation, RobotO
     int requestedDegrees = orientationToDegrees(requestedOrientation);
 
     int delta = requestedDegrees - currentDegrees;
-    if (delta >= 180) {
+    if (delta > 0) {
         delta = delta - 360;
-    } else if (delta < -180) {
-        delta = 360 + delta;
     }
 
     return delta;

@@ -13,31 +13,31 @@ void runTestUntilOver() {
     }
 }
 
-void turnNeg90Test() {
+void turn90Test() {
     resetGridPosition(Position{{-1, 7}, RobotOrientation::Y_NEGATIVE});
     requestPinDropPosition(GridCoord{0, 7});
 
     runTestUntilOver();
 
-    Serial.println("Turn -90 test done.");
+    Serial.println("Turn 90 test done.");
 }
 
-void turnNeg180Test() {
+void turn180Test() {
     resetGridPosition(Position{{-1, 7}, RobotOrientation::X_NEGATIVE});
     requestPinDropPosition(GridCoord{0, 7});
 
     runTestUntilOver();
 
-    Serial.println("Turn -180 test done.");
+    Serial.println("Turn 180 test done.");
 }
 
-void turn90Test() {
+void turn270Test() {
     resetGridPosition(Position{{-1, 7}, RobotOrientation::Y_POSITIVE});
     requestPinDropPosition(GridCoord{0, 7});
 
     runTestUntilOver();
 
-    Serial.println("Turn +90 test done.");
+    Serial.println("Turn 270 test done.");
 }
 
 void leaveGridToRightNormalTest() {
@@ -120,11 +120,11 @@ void dropFromRightToOppositeAndLeave() {
 }
 
 void runGridNavTests() {
-    // turnNeg90Test();
-    // turnNeg180Test();
-    turn90Test();
+    // turn90Test();
+    // turn180Test();
+    // turn270Test();
 
-    // leaveGridToRightNormalTest();
+    leaveGridToRightNormalTest();
     // leaveGridToRightBottomTest();
 
     // leaveGridToLeftNormalTest();
