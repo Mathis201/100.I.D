@@ -51,6 +51,11 @@ private slots:
 
     void on_Pos_blockCountChanged(int newBlockCount);
 
+    void on_Random_clicked();
+
+    void placer_bateau(int grille[8][8],
+                       const int liste_bateau[], int nb_bateau);
+
 private:
     Ui::MainWindow *ui;
 

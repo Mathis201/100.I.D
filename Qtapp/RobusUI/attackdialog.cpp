@@ -1,6 +1,9 @@
 #include "attackdialog.h"
 #include "ui_attackdialog.h"
+#include "playwindow.h"
 #include <QPushButton>
+#include <QPoint>
+#include <QRect>
 
 AttackDialog::AttackDialog(RobotDialog *robotPopUp, PlayWindow *playWin, DeviceHandler *ble, int winner, QWidget *parent)
 
@@ -29,7 +32,18 @@ AttackDialog::~AttackDialog()
     }
     else{
             robotPopUp -> setFixedSize(500,300);
-            robotPopUp->show();
+
+        // Centre de PlayWindow
+        QPoint center = playWin->mapToGlobal(playWin->rect().center());
+        // Centre de AttackDialog
+        QPoint attackCenter = this->frameGeometry().center();
+        // Position miroir
+        int x = 2 * center.x() - attackCenter.x()
+                - robotPopUp->width() / 2;
+        int y = attackCenter.y()
+                - robotPopUp->height() / 2;
+        robotPopUp->move(x, y);
+        robotPopUp->show();
     }
 }
 

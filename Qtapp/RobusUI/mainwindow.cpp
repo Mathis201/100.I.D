@@ -19,6 +19,7 @@ using namespace std;
     ui->difAlgo->addItems(algolevels);
     m_PlayWindow = new PlayWindow(m_bleHandler);
     ui->START->setEnabled(false);
+    srand(time(nullptr));
 
 }
 
@@ -32,13 +33,13 @@ void MainWindow::on_Rotation_clicked()
 {
     if (rotation){
         rotation = false;
-        qDebug() <<"Rotation is false" ;
-        ui->Rotation->setText("Rotation (H)");
+        qDebug() <<"→" ;
+        ui->Rotation->setText("→");
     }
     else{
         rotation = true;
-        qDebug() <<"Rotation is True" ;
-        ui->Rotation->setText("Rotation (V)");
+        qDebug() <<"↓" ;
+        ui->Rotation->setText("↓");
     }
 }
 
@@ -243,3 +244,96 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
     }
     return QMainWindow::eventFilter(obj, event);
 }
+
+void MainWindow::on_Random_clicked()
+{
+    placer_bateau(grid, boatLength, 5);
+
+    ui->myBoard->clearPreview();
+    ui->myBoard->clear();
+    for (int r = 0; r < 8; ++r)
+        for (int c = 0; c < 8; ++c)
+            if (grid[r][c] > 0)
+                ui->myBoard->setShip(r, c, grid[r][c]);
+
+    // all 5 boats are now placed
+    boatNum = 5;
+    apercuClicked = false;
+}
+
+void calculer_offsets(char orientation, int &offsetX, int &offsetY) {
+    offsetX = 0;
+    offsetY = 0;
+
+    if (orientation == 'D') {
+        offsetX = 1;
+    } else if (orientation == 'G') {
+        offsetX = -1;
+    } else if (orientation == 'H') {
+        offsetY = -1;
+    } else if (orientation == 'B') {
+        offsetY = 1;
+    }
+}
+
+bool validation(int grille[8][8], int x, int y,
+                int longueur_bateau, char orientation) {
+    int offsetX, offsetY;
+    calculer_offsets(orientation, offsetX, offsetY);
+
+    for (int i = 0; i < longueur_bateau; i++) {
+
+        if (x < 0 || x >= 8 || y < 0 || y >= 8) {
+            return false;
+        }
+        if (grille[y][x] != 0) {
+            return false;
+        }
+
+        x += offsetX;
+        y += offsetY;
+    }
+    return true;
+}
+
+void rajouter_bateau(int grille[8][8], int x, int y,
+                     int numero_bateau, int longueur_bateau, char orientation) {
+    int offsetX, offsetY;
+    calculer_offsets(orientation, offsetX, offsetY);
+
+    for (int i = 0; i < longueur_bateau; i++) {
+        grille[y][x] = numero_bateau;
+        x += offsetX;
+        y += offsetY;
+    }
+}
+
+void MainWindow::placer_bateau(int grille[8][8],
+                   const int liste_bateau[], int nb_bateau) {
+    const char orientations[4] = {'H', 'B', 'G', 'D'};
+
+    // remet la grille à 0 à chaque appel de la fonction
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            grille[i][j] = 0;
+        }
+    }
+
+    for (int b = 0; b < nb_bateau; b++) {
+        int longueur = liste_bateau[b];
+        bool valide = false;
+
+        while (!valide) {
+            char orientation = orientations[rand() % 4];
+            int x = rand() % 8;
+            int y = rand() % 8;
+
+            if (validation(grille, x, y, longueur, orientation)) {
+                rajouter_bateau(grille, x, y, b + 1, longueur, orientation);
+                valide = true;
+            }
+        }
+    }
+}
+
+
