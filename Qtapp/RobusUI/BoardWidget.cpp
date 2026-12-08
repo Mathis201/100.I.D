@@ -115,17 +115,17 @@ void BoardWidget::paintEvent(QPaintEvent *)
                 break;
             default: break;
             }
-            if (m_shot[r][c]) {
-                p.setPen(Qt::NoPen);
-                if (m_hit[r][c]) {
-                    p.setBrush(QColor("#d64545"));
-                    p.drawEllipse(cell.center(), cs * 0.22, cs * 0.22);
-                } else {
-                    p.setBrush(QColor("#e8f1f8"));
-                    p.drawEllipse(cell.center(), cs * 0.1, cs * 0.1);
-                }
+            // if (m_shot[r][c]) {
+            //     p.setPen(Qt::NoPen);
+            //     if (m_hit[r][c]) {
+            //         p.setBrush(QColor("#d64545"));
+            //         p.drawEllipse(cell.center(), cs * 0.22, cs * 0.22);
+            //     } else {
+            //         p.setBrush(QColor("#e8f1f8"));
+            //         p.drawEllipse(cell.center(), cs * 0.28, cs * 0.28);
+            //     }
 
-            }
+            // }
 
             if (m_shot[r][c]) {
                 const bool last = (r == m_lastRow && c == m_lastCol);
@@ -135,7 +135,7 @@ void BoardWidget::paintEvent(QPaintEvent *)
                     p.drawEllipse(cell.center(), cs * 0.22, cs * 0.22);
                 } else {
                     p.setBrush(last ? QColor("#7a7a79") : QColor("#e8f1f8"));   // darker white
-                    p.drawEllipse(cell.center(), cs * 0.1, cs * 0.1);
+                    p.drawEllipse(cell.center(), cs *0.22, cs *0.22);
                 }
             }
         }
