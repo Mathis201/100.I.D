@@ -37,6 +37,7 @@ unsigned long targetTime = 0;
 bool timerRunning = false;
 bool gateOpened = false;
 bool pinLoaded = false;
+bool isSoundCommandReceived = false;
 
 GridCoord currentPlayerShot;
 ShotResult currentPlayerShotResult;
@@ -81,9 +82,13 @@ void loop() {
         }
     }
 
-    if (ROBUS_IsBumper(RIGHT)) {
+    if (ROBUS_IsBumper(REAR) && !isSoundCommandReceived) {
+        isSoundCommandReceived = true;
         audio_jouer(Son::RESET);
         resetGridPosition(robotStartPosition);
+
+    } else{
+        isSoundCommandReceived = false;
     }
 
     // if (ROBUS_IsBumper(LEFT)) {
@@ -96,9 +101,9 @@ void loop() {
     //     testPuckDrop(RED);
     // }
 
-    if (ROBUS_IsBumper(REAR)) {
-        runGridNavTests();
-    }
+    // if (ROBUS_IsBumper(REAR)) {
+    //     runGridNavTests();
+    // }
 
     // if (ROBUS_IsBumper(REAR)) {
     //     testDropPuckSequence();
@@ -205,7 +210,7 @@ void loop() {
                         sendPlateToPosition(PlatePosition::RED);
                     }
 
-                    requestPinDropPosition(currentPlayerShot);
+                    // requestPinDropPosition(currentPlayerShot);
 
                     pinLoaded = false;
                     targetTime = millis() + dropperMovementDelay;
@@ -238,7 +243,6 @@ void loop() {
             timerRunning = true;
             gateOpened = false;
         }
-
         break;
     }
 
@@ -311,7 +315,7 @@ void loop() {
         // need to send game winner whether robot wins or not
         requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER), SerialMessageID::GAME_WINNER);
 
-        requestLeaveGrid();
+        // requestLeaveGrid();
 
         if (winner != GameWinner::NONE) {
             if (winner == GameWinner::PLAYER){
