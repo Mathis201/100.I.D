@@ -147,21 +147,18 @@ void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value)
 void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP, bool Iswinner){
     if (coordsR and resultR and resultP and Iswinner){
 
-        if (robotShotResult == 0){ //update grid coté app
-            ui->myBoard->setShot(lastRobotCoordsX, lastRobotCoordsY, 1);
+        if (robotShotResult == 0) {          // touché
+            ui->myBoard->setShot(lastRobotCoordsX, lastRobotCoordsY, true, true);
         }
-        else if (robotShotResult == 1){
-
-            ui->myBoard->setShot(lastRobotCoordsX, lastRobotCoordsY, 1);
-            if (state == robusTurn){
+        else if (robotShotResult == 1) {     // coulé
+            ui->myBoard->setShot(lastRobotCoordsX, lastRobotCoordsY, true, true);
+            if (state == robusTurn) {
                 PlayerBoatsRemaining--;
                 ui->playerBoatsLabel->setText("Bateaux restants du joueur : " + QString::number(PlayerBoatsRemaining));
             }
-
-
         }
-        else if (robotShotResult == 2){
-            ui->myBoard->setCell(lastRobotCoordsX, lastRobotCoordsY, BoardWidget::Miss);
+        else if (robotShotResult == 2) {     // raté
+            ui->myBoard->setShot(lastRobotCoordsX, lastRobotCoordsY, false, true);
         }
 
         if (state == robusTurn){ //spawn pop up
