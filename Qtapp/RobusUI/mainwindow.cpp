@@ -242,7 +242,10 @@ void MainWindow::on_Random_clicked()
                 ui->myBoard->setShip(r, c, grid[r][c]);
 
     ui->Suivant->setEnabled(false);
-    ui->START->setEnabled(true);
+    if(IsModeChosen){
+        ui->START->setEnabled(true);
+    }
+
     boatNum = 5;
     apercuClicked = false;
 }
