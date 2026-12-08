@@ -144,11 +144,6 @@ void PlayWindow::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value)
 }
 
 
-void PlayWindow::on_playerTurn_clicked()
-{
-    setState(playerTurn);
-}
-
 void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP, bool Iswinner){
     if (coordsR and resultR and resultP and Iswinner){
 

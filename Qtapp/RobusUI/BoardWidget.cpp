@@ -28,6 +28,8 @@ void BoardWidget::clear()
     }
     m_preview.clear();
     update();
+    m_lastRow = -1;
+    m_lastCol = -1;
 }
 
 void BoardWidget::setPreview(const QVector<QPoint> &cells, bool valid)
@@ -151,10 +153,11 @@ QColor BoardWidget::shipColor(int id) const
     return palette[(qMax(id, 1) - 1) % 6];
 }
 
-void BoardWidget::setShot(int r, int c, bool hit)
+void BoardWidget::setShot(int r, int c, bool hit, bool isLast)
 {
     if (r < 0 || r >= N || c < 0 || c >= N) return;
     m_shot[r][c] = true;
     m_hit[r][c]  = hit;
+    if (isLast) { m_lastRow = r; m_lastCol = c; }
     update();
 }
