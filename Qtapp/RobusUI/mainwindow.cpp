@@ -8,6 +8,8 @@
 #include "firstwindow.h"
 #include <QKeyEvent>
 
+
+
 using namespace std;
 
     MainWindow::MainWindow(DeviceHandler *ble,QWidget *parent)
@@ -31,88 +33,71 @@ MainWindow::~MainWindow()
 
 void MainWindow::on_Rotation_clicked()
 {
-    if (rotation){
-        rotation = false;
-        qDebug() <<"→" ;
-        ui->Rotation->setText("→");
-    }
-    else{
-        rotation = true;
-        qDebug() <<"↓" ;
-        ui->Rotation->setText("↓");
+    static const char *arrows[4] = { "→", "↓", "←", "↑" };
+
+    rotation = (rotation + 1) % 4;
+    ui->Rotation->setText(arrows[rotation]);
+    ui->myBoard->clearPreview();
+    apercuClicked = false;
+    ui->Suivant->setText("Aperçu");
+    if(apercuClicked){
+        updatePreview();
     }
 }
 
-void MainWindow::checkBoat(){
-    // if (!IsModeChosen){
-    //     ui->Invalide->setText("Choisissez un mode de jeu en premier");
-    //     return;
-    // }
-
+void MainWindow::checkBoat()
+{
     QString content = ui->Pos->toPlainText().trimmed();
     static const QRegularExpression coordRegex("^[a-hA-H][1-8]$");
 
-    if (coordRegex.match(content).hasMatch()) {
-        ui->Invalide->setText("");
-        // Convert coordinate to indexes 0-7
-        int row = content[0].toUpper().unicode() - 'A';
-        int col = content[1].digitValue() - 1;
-
-        int length = boatLength[boatNum];
-        int dRow = rotation ? 1 : 0;   // vertical: moves down
-        int dCol = rotation ? 0 : 1;   // horizontal: moves right
-
-
-        if(!apercuClicked){
-            QVector<QPoint> cells = boatCells(row, col, dRow, dCol, length);
-            ui->myBoard->setPreview(cells, canPlace(cells));
-            ui->Suivant->setText("Suivant");
-            apercuClicked = true;
-            return;
-        }
-
-        // Est-ce que le bateau reste dans la grid
-        int endRow = row + dRow * (length - 1);
-        int endCol = col + dCol * (length - 1);
-        if (endRow > 7 || endCol > 7) {
-            ui->Invalide->setText("Le bateau sort de la grille");
-            return;
-        }
-
-        // Est-ce que le bateau tombe sur un autre
-        for (int i = 0; i < length; i++) {
-            if (grid[row + dRow * i][col + dCol * i]) {
-                ui->Invalide->setText("Un bateau est déjà à cet endroit");
-                return;
-            }
-        }
-
-        const int boatId = m_nextBoatId++;
-
-        // Place le bateau
-        for (int i = 0; i < length; i++) {
-            int r = row + dRow * i;
-            int c = col + dCol * i;
-
-            grid[r][c] = boatNum + 1;                          // your game state (unchanged)
-            ui->myBoard->setShip(r, c, boatId); // display
-            ui->label_3->setText("Placez le bateau #" + QString::number(boatNum + 2));
-            ui->labelTailleBateau->setText("Longueur du bateau: " + QString::number(boatLength[boatNum + 1]) + " cases");
-        }
-
-        apercuClicked = false;
-        boatNum++; //on passe au prochain bateau
-        printGrid();
-
-    } else {
+    if (!coordRegex.match(content).hasMatch()) {
         ui->Invalide->setText("Entrée invalide");
+        return;
     }
+    ui->Invalide->setText("");
+
+    int row = content[0].toUpper().unicode() - 'A';
+    int col = content[1].digitValue() - 1;
+
+    int length = boatLength[boatNum];
+    QVector<QPoint> cells = boatCells(row, col, DROW[rotation % 4], DCOL[rotation % 4], length);
+    bool valid = canPlace(cells);
+
+    if (!apercuClicked) {
+        ui->myBoard->setPreview(cells, valid);
+        if (!valid) {
+            ui->Invalide->setText("Position invalide");
+            return;
+        }
+        ui->Suivant->setText("Suivant");
+        apercuClicked = true;
+        return;
+    }
+
+    if (!valid) {
+        ui->Invalide->setText("Position invalide");
+        return;
+    }
+
+    ui->myBoard->clearPreview();
+    for (const QPoint &p : cells) {
+        grid[p.y()][p.x()] = boatNum + 1;
+        ui->myBoard->setShip(p.y(), p.x(), boatNum + 1);
+    }
+
+    apercuClicked = false;
+    ui->Suivant->setText("Aperçu");
+    boatNum++;
+
+    if (boatNum < 5) {
+        ui->label_3->setText("Placez le bateau #" + QString::number(boatNum + 1));
+        ui->labelTailleBateau->setText("Longueur du bateau: " + QString::number(boatLength[boatNum]) + " cases");
+    }
+    printGrid();
 }
 
 void MainWindow::on_Suivant_clicked()
 {
-    QVector<QPoint> cells = boatCells(0,0,0,0,0);
-    ui->myBoard->setPreview(cells, canPlace(cells));
     checkBoat();
     if (boatNum >= 5){
         ui->Suivant->setEnabled(false);
@@ -334,6 +319,23 @@ void MainWindow::placer_bateau(int grille[8][8],
             }
         }
     }
+}
+
+void MainWindow::updatePreview()
+{
+    QString content = ui->Pos->toPlainText().trimmed();
+    static const QRegularExpression coordRegex("^[a-hA-H][1-8]$");
+
+    if (!coordRegex.match(content).hasMatch() || boatNum >= 5) {
+        ui->myBoard->clearPreview();
+        return;
+    }
+
+    int row = content[0].toUpper().unicode() - 'A';
+    int col = content[1].digitValue() - 1;
+
+    QVector<QPoint> cells = boatCells(row, col, DROW[rotation], DCOL[rotation], boatLength[boatNum]);
+    ui->myBoard->setPreview(cells, canPlace(cells));
 }
 
 

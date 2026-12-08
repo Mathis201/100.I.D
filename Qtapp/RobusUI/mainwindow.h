@@ -26,7 +26,7 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(DeviceHandler *ble,QWidget *parent = nullptr);
     ~MainWindow();
-    bool rotation = false; //false pour horizontal et true pour vertical
+    int rotation = 1; //0-3
     int grid[8][8] = {0}; //grille 8x8
     int boatNum = 0; //index du bateau a placer
     int boatLength[5] = {2,2,3,4,5};
@@ -35,12 +35,15 @@ public:
     bool IsModeChosen = false;
     bool apercuClicked = false;
     int algoIndex = -1;
+    int DROW[4] = { 0, 1,  0, -1 };   // 0 droite, 1 bas, 2 gauche, 3 haut
+    int DCOL[4] = { 1, 0, -1,  0 };
 
 private slots:
     void checkBoat();
     void on_Rotation_clicked();
     void on_Suivant_clicked();
     void printGrid();
+    void updatePreview();
     QString convertGrid(int grid[8][8]);
 
     void on_difAlgo_currentIndexChanged(int index);
@@ -53,8 +56,7 @@ private slots:
 
     void on_Random_clicked();
 
-    void placer_bateau(int grille[8][8],
-                       const int liste_bateau[], int nb_bateau);
+    void placer_bateau(int grille[8][8], const int liste_bateau[], int nb_bateau); //vince
 
 private:
     Ui::MainWindow *ui;
