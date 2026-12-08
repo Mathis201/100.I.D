@@ -3,9 +3,13 @@
 
 enum Son :uint8_t
     {
-        Rate = 1,
-        Touche = 2,
-        Coule = 3
+        RATE = 1,
+        TOUCHE = 2,
+        COULE = 3,
+        START = 4,
+        RESET = 5,
+        LOSE = 6,
+        WIN = 7,
     };
 
 void audio_init(uint8_t volume = 20);

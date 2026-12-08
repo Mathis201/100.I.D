@@ -82,6 +82,7 @@ void loop() {
     }
 
     if (ROBUS_IsBumper(RIGHT)) {
+        audio_jouer(Son::RESET);
         resetGridPosition(robotStartPosition);
     }
 
@@ -115,6 +116,7 @@ void loop() {
 
     switch (currentRobotState) {
     case INITIAL_SETUP: {
+        audio_jouer(Son::START);
         if (!isGridMovementFinished()) {
             updateGridNavigation();
         } else {
@@ -251,15 +253,15 @@ void loop() {
 
                     switch (currentPlayerShotResult) {
                     case ShotResult::MISS:
-                        audio_jouer(Rate);
+                        audio_jouer(RATE);
                         break;
 
                     case ShotResult::HIT:
-                        audio_jouer(Touche);
+                        audio_jouer(TOUCHE);
                         break;
 
                     case ShotResult::SINK:
-                        audio_jouer(Coule);
+                        audio_jouer(COULE);
                         break;
 
                     default:
@@ -276,6 +278,10 @@ void loop() {
                     GameWinner winner = getGameWinner();
 
                     if (winner != GameWinner::NONE) {
+                        if (winner == GameWinner::PLAYER){
+                            audio_jouer(Son::WIN);
+                        }
+                        else audio_jouer(LOSE);
                         requestSendMessage(dataToString(winner, SerialMessageID::GAME_WINNER), SerialMessageID::GAME_WINNER);
                         // garbage data to trigger notifications on app
                         requestSendMessage(dataToString(GridCoord{0, 0}, SerialMessageID::ROBOT_LAST_SHOT_COORDS), SerialMessageID::ROBOT_LAST_SHOT_COORDS);
@@ -308,6 +314,10 @@ void loop() {
         requestLeaveGrid();
 
         if (winner != GameWinner::NONE) {
+            if (winner == GameWinner::PLAYER){
+                audio_jouer(Son::WIN);
+            }
+            else audio_jouer(LOSE);
             switchRobotState(GAME_OVER);
         } else {
             switchRobotState(WAIT_FOR_PLAYER_SHOT);
