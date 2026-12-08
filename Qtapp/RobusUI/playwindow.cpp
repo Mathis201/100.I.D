@@ -212,7 +212,7 @@ void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
     Adialog -> setResultAttack(resultAttack, playerAttacks.right(2));
     Adialog -> setAttribute (Qt:: WA_DeleteOnClose);
     Adialog -> setModal(true);
-
+    Adialog -> setFixedSize(800,500);
 
     double size = qMin(ui->myBoard->width(), ui->myBoard->height());
     double cs = size / 9.0;
@@ -224,7 +224,6 @@ void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
         anchor.x() - Adialog->width() / 2 + 140,
         anchor.y() - Adialog->height() /2
         );
-    Adialog -> setFixedSize(500,300);
 
 
     if (Rdialog == nullptr) {

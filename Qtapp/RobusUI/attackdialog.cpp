@@ -55,12 +55,20 @@ void AttackDialog::setResultAttack(int attResult, QString attcoords)
     {
     case 0:
         ui->resultLabelPlayer->setText("TOUCHÉ");
+        this->setStyleSheet("ADialog{background-color: #542630}");
         break;
     case 1:
         ui->resultLabelPlayer->setText("COULÉ");
+        this->setStyleSheet("ADialog{background-color: #542630}");
         break;
     case 2:
         ui->resultLabelPlayer->setText("RATÉ");
+        this->setStyleSheet("ADialog{background-color: #E8E8E8}");
+        ui->resultLabelPlayer->setStyleSheet("color: #202124;");
+        ui->coordsLabelPlayer->setStyleSheet("color: #202124;");
+        ui->label->setStyleSheet("color: #202124;");
+        ui->label_2->setStyleSheet("color: #202124;");
+        ui->label_3->setStyleSheet("color: #202124");
         break;
     default:
         ui->resultLabelPlayer->setText("RÉSULTAT INCONNU");
