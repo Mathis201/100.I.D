@@ -6,10 +6,12 @@
 #include "playwindow.h"
 
 
-GameOver::GameOver(PlayWindow *PlayWin, DeviceHandler *ble, QWidget *parent)
+GameOver::GameOver(PlayWindow *PlayWin, DeviceHandler *ble, int winner, QWidget *parent)
     : QWidget(parent), ui(new Ui::GameOver),PlayWin(PlayWin), m_bleHandler(ble)
 {
     ui->setupUi(this);
+    this->setAttribute(Qt::WA_StyledBackground, true);
+
     m_bleHandler->readValue(GameInfoService::UUID, GameInfoService::GameWinnerCharacteristic::UUID);
     connect(m_bleHandler, &DeviceHandler::valueReceived,
             this, &GameOver::onBleValue);
