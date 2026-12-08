@@ -61,7 +61,7 @@ void PlayWindow::setState(States s){
 
         ui->attaquer->setEnabled(false);
         ui->attaqueCoords->setEnabled(false);
-        ui->turnIndicator->setText("Tour du robot, attendez le résulat");
+        ui->turnIndicator->setText("Tour du robot, attendez le résultat");
         qDebug() << "state robusTurn";
         break;
     case gameFinished:
@@ -79,7 +79,7 @@ void PlayWindow::setState(States s){
 
 void PlayWindow::on_attaquer_clicked()
 {
-    QString coords = ui->attaqueCoords->toPlainText().trimmed();
+    QString coords = ui->attaqueCoords->toPlainText().trimmed().toUpper();
     static const QRegularExpression coordRegex("^[a-hA-H][1-8]$");
 
     if (!coordRegex.match(coords).hasMatch()) {
@@ -212,7 +212,7 @@ void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
     Adialog -> setResultAttack(resultAttack, playerAttacks.right(2));
     Adialog -> setAttribute (Qt:: WA_DeleteOnClose);
     Adialog -> setModal(true);
-
+    Adialog -> setFixedSize(500,300);
 
     double size = qMin(ui->myBoard->width(), ui->myBoard->height());
     double cs = size / 9.0;
@@ -224,7 +224,6 @@ void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
         anchor.x() - Adialog->width() / 2 + 140,
         anchor.y() - Adialog->height() /2
         );
-    Adialog -> setFixedSize(500,300);
 
 
     if (Rdialog == nullptr) {
