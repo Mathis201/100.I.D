@@ -1,6 +1,11 @@
 <RCC>
     <qresource prefix="/">
         <file>Images_App/Battleship2.png</file>
+        <file>Images_App/FinVictoire.png</file>
+        <file>FinDéfaite.png</file>
+        <file>Images_App/Victoire_2.png</file>
+        <file>Images_App/Defaite_2.png</file>
+        <file>Images_App/Navirus.png</file>
     </qresource>
     <qresource prefix="/Simon">
         <file>Images_App/Simon.png</file>
