@@ -14,10 +14,9 @@
    <string>Form</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">#GameOver {
-background-color:#181818;
-}
-</string>
+   <string notr="true">QWidget#fGameOver {
+    border-image: url(:/Images_App/Battleship2.png);
+}</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>

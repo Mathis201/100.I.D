@@ -20,7 +20,7 @@ class GameOver : public QWidget
     Q_OBJECT
 
 public:
-    explicit GameOver(PlayWindow *PlayWin,DeviceHandler *ble, int winner, QWidget *parent = nullptr);
+    explicit GameOver(PlayWindow *PlayWin,DeviceHandler *ble, QWidget *parent = nullptr);
     ~GameOver();
 
 private slots:
