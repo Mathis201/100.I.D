@@ -12,13 +12,9 @@ RobotDialog::RobotDialog(PlayWindow *playWin, DeviceHandler *ble, int winner, QW
 {
     ui->setupUi(this);
 
-    setFixedSize(800,500);
+    setFixedSize(500,300);
 
     connect(ui->robotAttackOk, &QPushButton::clicked, this, &QDialog::accept);
-
-    //connect(this, &QDialog::finished, this, [this]() {
-    //    this->playWin->hideOverlay();
-    //});
 }
 
 RobotDialog::~RobotDialog()

@@ -131,10 +131,10 @@ void BoardWidget::paintEvent(QPaintEvent *)
                 const bool last = (r == m_lastRow && c == m_lastCol);
                 p.setPen(Qt::NoPen);
                 if (m_hit[r][c]) {
-                    p.setBrush(last ? QColor("#ff8a8a") : QColor("#d64545"));   // lighter red
+                    p.setBrush(last ? QColor("#ff0400") : QColor("#d64545"));   // lighter red
                     p.drawEllipse(cell.center(), cs * 0.22, cs * 0.22);
                 } else {
-                    p.setBrush(last ? QColor("#b8c4cf") : QColor("#e8f1f8"));   // darker white
+                    p.setBrush(last ? QColor("#7a7a79") : QColor("#e8f1f8"));   // darker white
                     p.drawEllipse(cell.center(), cs * 0.1, cs * 0.1);
                 }
             }
@@ -160,7 +160,11 @@ void BoardWidget::setShip(int r, int c, int boatId)
 QColor BoardWidget::shipColor(int id) const
 {
     static const QColor palette[] = {
-        "#8a9bab", "#e0a84a", "#6cc08b", "#c77dba", "#d9786c", "#5fb3c9"
+        "#8a9bab",  // slate gray-blue
+        "#f5a623",  // amber / orange-yellow
+        "#7ed957",  // lime green
+        "#b06ee0",  // purple
+        "#f2e052"   // pale yellow
     };
     return palette[(qMax(id, 1) - 1) % 6];
 }

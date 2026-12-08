@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1128</width>
-    <height>714</height>
+    <width>1228</width>
+    <height>726</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -88,6 +88,18 @@ QLineEdit, QTextEdit, QPlainTextEdit {
         <layout class="QHBoxLayout" name="horizontalLayout_2">
          <item>
           <widget class="QLabel" name="label_2">
+           <property name="minimumSize">
+            <size>
+             <width>180</width>
+             <height>0</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>250</width>
+             <height>16777215</height>
+            </size>
+           </property>
            <property name="font">
             <font>
              <pointsize>26</pointsize>
@@ -135,13 +147,13 @@ QLineEdit, QTextEdit, QPlainTextEdit {
            </property>
            <property name="minimumSize">
             <size>
-             <width>200</width>
+             <width>300</width>
              <height>0</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>16777215</width>
+             <width>350</width>
              <height>200</height>
             </size>
            </property>
@@ -236,8 +248,8 @@ QLineEdit, QTextEdit, QPlainTextEdit {
        </property>
        <property name="minimumSize">
         <size>
-         <width>700</width>
-         <height>700</height>
+         <width>850</width>
+         <height>850</height>
         </size>
        </property>
       </widget>
