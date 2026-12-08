@@ -32,8 +32,6 @@ AttackDialog::~AttackDialog()
     }
     else if (robotPopUp != nullptr)
     {
-            robotPopUp -> setFixedSize(500,300);
-
         // Centre de PlayWindow
         QPoint center = playWin->mapToGlobal(playWin->rect().center());
         // Centre de AttackDialog
