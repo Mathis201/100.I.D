@@ -37,8 +37,8 @@ AttackDialog::~AttackDialog()
         // Centre de AttackDialog
         QPoint attackCenter = this->frameGeometry().center();
         // Position miroir
-        int x = 2 * center.x() - attackCenter.x() - robotPopUp->width() / 2;
-        int y = this->y();
+        int x = 2 * center.x() - attackCenter.x() - (robotPopUp->width() / 2) - 50;
+        int y = this->y() - 50;
         robotPopUp->move(x, y);
         robotPopUp->show();
     }

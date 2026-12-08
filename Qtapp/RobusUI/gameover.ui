@@ -102,6 +102,19 @@ color:rgb(255, 255, 255);</string>
     </layout>
    </item>
    <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Orientation::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>40</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+   <item>
     <layout class="QHBoxLayout" name="horizontalLayout_3">
      <item>
       <spacer name="horizontalSpacer_5">
@@ -127,18 +140,18 @@ color:rgb(255, 255, 255);</string>
        <property name="font">
         <font>
          <family>Rockwell Extra Bold</family>
-         <pointsize>26</pointsize>
+         <pointsize>40</pointsize>
          <italic>false</italic>
          <fontweight>ExtraBold</fontweight>
         </font>
        </property>
        <property name="styleSheet">
-        <string notr="true">font: 800 26pt &quot;Rockwell Extra Bold&quot;;
-color:rgb(252, 255, 255);
-background-color: #071E34;
+        <string notr="true">font: 800 40pt &quot;Rockwell Extra Bold&quot;;
+background-color:rgb(100, 89, 88);
 
+border-radius: 30px
 
-border-radius: 30px</string>
+</string>
        </property>
        <property name="text">
         <string>Recommencer</string>

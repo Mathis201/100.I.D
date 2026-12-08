@@ -100,7 +100,7 @@ background-color: rgb(100, 89, 88);</string>
          <property name="maximumSize">
           <size>
            <width>500</width>
-           <height>300</height>
+           <height>250</height>
           </size>
          </property>
          <property name="text">
@@ -136,7 +136,7 @@ background-color: rgb(100, 89, 88);</string>
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_5"/>
        </item>
-       <item>
+       <item alignment="Qt::AlignmentFlag::AlignHCenter">
         <widget class="QPushButton" name="ButtonStart">
          <property name="sizePolicy">
           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
@@ -146,7 +146,7 @@ background-color: rgb(100, 89, 88);</string>
          </property>
          <property name="minimumSize">
           <size>
-           <width>100</width>
+           <width>300</width>
            <height>150</height>
           </size>
          </property>
@@ -163,6 +163,9 @@ background-color: rgb(100, 89, 88);</string>
            <italic>false</italic>
            <fontweight>ExtraBold</fontweight>
           </font>
+         </property>
+         <property name="layoutDirection">
+          <enum>Qt::LayoutDirection::LeftToRight</enum>
          </property>
          <property name="styleSheet">
           <string notr="true">background-color: rgb(100, 89, 88);

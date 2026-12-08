@@ -221,8 +221,8 @@ void PlayWindow:: resultPlayer(int resultAttack, QString playerAttacks)
         QPoint(int(cs * 5), int(cs * 5))
         );
     Adialog->move(
-        anchor.x() - Adialog->width() / 2 - 80,
-        anchor.y() - Adialog->height() /2
+        anchor.x() - Adialog->width() / 2 - 100,
+        anchor.y() - Adialog->height() /2 -100
         );
 
 
