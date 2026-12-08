@@ -126,6 +126,18 @@ void BoardWidget::paintEvent(QPaintEvent *)
                 }
 
             }
+
+            if (m_shot[r][c]) {
+                const bool last = (r == m_lastRow && c == m_lastCol);
+                p.setPen(Qt::NoPen);
+                if (m_hit[r][c]) {
+                    p.setBrush(last ? QColor("#ff8a8a") : QColor("#d64545"));   // lighter red
+                    p.drawEllipse(cell.center(), cs * 0.22, cs * 0.22);
+                } else {
+                    p.setBrush(last ? QColor("#b8c4cf") : QColor("#e8f1f8"));   // darker white
+                    p.drawEllipse(cell.center(), cs * 0.1, cs * 0.1);
+                }
+            }
         }
     }
 

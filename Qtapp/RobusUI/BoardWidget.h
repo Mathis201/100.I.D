@@ -21,7 +21,7 @@ public:
 
     void setShip(int row, int col, int boatId);   // boatId >= 1
 
-    void setShot(int row, int col, bool hit);
+    void setShot(int row, int col, bool hit, bool isLast = false);
 
 signals:
     void cellClicked(int row, int col);
@@ -46,4 +46,7 @@ private:
 
     bool m_shot[N][N] = {};
     bool m_hit[N][N]  = {};
+
+    int m_lastRow = -1;
+    int m_lastCol = -1;
 };
