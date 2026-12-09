@@ -119,8 +119,22 @@ void dropFromRightToOppositeAndLeave() {
     runTestUntilOver();
 }
 
+void testBackAndForth() {
+    resetGridPosition(Position{{8, 7}, RobotOrientation::Y_NEGATIVE});
+
+    while (true) {
+        requestPinDropPosition(GridCoord{3, 3});
+        runTestUntilOver();
+
+        delay(2000);
+
+        requestLeaveGrid();
+        runTestUntilOver();
+    }
+}
+
 void runGridNavTests() {
-    turn90Test();
+    // turn90Test();
     // turn180Test();
     // turn270Test();
 
@@ -132,4 +146,6 @@ void runGridNavTests() {
 
     // dropFromLeftToOppositeAndLeave();
     // dropFromRightToOppositeAndLeave();
+
+    testBackAndForth();
 }
