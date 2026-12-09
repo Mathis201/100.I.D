@@ -6,20 +6,20 @@
 #define LINE_SENSOR_RIGHT_PIN A5
 
 // constexpr static float Blanc_Left = 420;
-constexpr static float Bleu_Left = 50;
-constexpr static float Noir_Left = 350;
+constexpr static float Bleu_Left = 40;
+constexpr static float Noir_Left = 680;
 
 // constexpr static float Blanc_Middle = 460;
-constexpr static float Bleu_Middle = 100;
-constexpr static float Noir_Middle = 750;
+constexpr static float Bleu_Middle = 40;
+constexpr static float Noir_Middle = 800;
 
 // constexpr static float Blanc_Right = 400;
-constexpr static float Bleu_Right = 50;
-constexpr static float Noir_Right = 350;
+constexpr static float Bleu_Right = 40;
+constexpr static float Noir_Right = 650;
 
-constexpr static float kLeftBlackDetectedThreshold = 0.35;
-constexpr static float kMiddleBlackDetectedThreshold = 0.35;
-constexpr static float kRightBlackDetectedThreshold = 0.175;
+constexpr static float kLeftBlackDetectedThreshold = 0.3;
+constexpr static float kMiddleBlackDetectedThreshold = 0.3;
+constexpr static float kRightBlackDetectedThreshold = 0.2;
 
 constexpr static int kSuccessiveValuesNeeded = 2;
 
