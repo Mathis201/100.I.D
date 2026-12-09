@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>924</width>
-    <height>708</height>
+    <height>714</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -297,7 +297,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
              </font>
             </property>
             <property name="text">
-             <string>Random</string>
+             <string>Aléatoire</string>
             </property>
            </widget>
           </item>
