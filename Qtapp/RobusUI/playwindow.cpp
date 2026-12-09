@@ -182,8 +182,6 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
 
 
 
-
-
 void PlayWindow:: resultRobot(int resultRobot)
 {
     Rdialog = new RobotDialog(this, m_bleHandler,winner, this);
