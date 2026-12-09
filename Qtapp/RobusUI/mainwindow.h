@@ -26,7 +26,7 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(DeviceHandler *ble,QWidget *parent = nullptr);
     ~MainWindow();
-    int rotation = 1; //0-3
+    int rotation = 0; //0-3
     int grid[8][8] = {0}; //grille 8x8
     int boatNum = 0; //index du bateau a placer
     int boatLength[5] = {2,2,3,4,5};

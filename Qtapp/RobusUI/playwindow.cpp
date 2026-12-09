@@ -160,6 +160,10 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
         else if (robotShotResult == 2) {     // raté
             ui->myBoard->setShot(lastRobotCoordsX, lastRobotCoordsY, false, true);
         }
+        if(resultP == 1){
+            RobotBoatsRemaining--;
+            ui->playerBoatsLabel->setText("Bateaux restants du joueur : " + QString::number(PlayerBoatsRemaining));
+        }//coulé
 
         if (state == robusTurn){ //spawn pop up
             Rdialog = nullptr;
