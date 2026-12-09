@@ -4,7 +4,7 @@
 // https://www.uuidgenerator.net
 
 namespace ServerSettings {
-    const std::string serverName = "100ID_ESP32_TEST";
+    const std::string serverName = "100ID_ESP32";
     constexpr int advertisingInterval = 100; // ms
 };
 
