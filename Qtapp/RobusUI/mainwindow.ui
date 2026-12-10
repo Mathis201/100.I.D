@@ -245,11 +245,11 @@ li.checked::marker { content: &quot;\2612&quot;; }
           <property name="font">
            <font>
             <family>Avenir Next</family>
-            <pointsize>36</pointsize>
+            <pointsize>34</pointsize>
            </font>
           </property>
           <property name="text">
-           <string>Longueur du bateau: 2 cases</string>
+           <string>Longueur du bateau : 2 cases</string>
           </property>
           <property name="wordWrap">
            <bool>true</bool>
@@ -391,7 +391,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
            </font>
           </property>
           <property name="text">
-           <string>Commencer Partie</string>
+           <string>Commencer la partie</string>
           </property>
          </widget>
         </item>

@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1437</width>
-    <height>864</height>
+    <width>1497</width>
+    <height>876</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -64,7 +64,7 @@ QLineEdit, QTextEdit, QPlainTextEdit {
           </font>
          </property>
          <property name="text">
-          <string>Vous commencez, Attaquez une case sur le plateau du robot !</string>
+          <string>Vous commencez.  Attaquez une case sur le plateau du robot !</string>
          </property>
          <property name="wordWrap">
           <bool>true</bool>
