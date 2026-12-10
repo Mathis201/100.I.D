@@ -41,7 +41,7 @@ void GameOver::onBleValue(const QBluetoothUuid &uuid, const QByteArray &value){
         GameInfoService::GameWinnerCharacteristic::UUID));
 
     if(static_cast<quint8>(value.at(0)) == 1){ //player
-        ui->labelResult->setText("VICTOIRE, Félicitation !");
+        ui->labelResult->setText("VICTOIRE, Félicitations !");
         this->setStyleSheet("#GameOver {border-image :url(://Images_App/Victoire_2.png);}");
     }
     else if(static_cast<quint8>(value.at(0)) == 2){ //robot
