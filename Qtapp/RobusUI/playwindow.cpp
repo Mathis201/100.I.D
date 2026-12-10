@@ -47,7 +47,6 @@ void PlayWindow::setState(States s){
 
     switch (state) {
     case playerTurn:
-        //overlay->hide();
 
         qDebug() << "state playerTurn";
         ui->attaquer->setEnabled(true);
@@ -65,14 +64,6 @@ void PlayWindow::setState(States s){
         qDebug() << "state robusTurn";
         break;
     case gameFinished:
-        // if(!m_gameover)
-        // {
-        //     m_gameover = new GameOver(m_bleHandler);
-        // }
-        // m_gameover->show();
-        // this -> hide();
-        //overlay->hide();
-
         break;
     }
 }
@@ -160,10 +151,13 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
         else if (robotShotResult == 2) {     // raté
             ui->myBoard->setShot(lastRobotCoordsX, lastRobotCoordsY, false, true);
         }
-        if(playerShotResult == 1){
-            RobotBoatsRemaining--;
-            ui->robotBoatsLabel->setText("Bateaux restants du robot : " + QString::number(RobotBoatsRemaining));
-        }//coulé
+
+        if(playerShotResult == 1){ //coulé
+            if (state == robusTurn) {
+                RobotBoatsRemaining--;
+                ui->robotBoatsLabel->setText("Bateaux restants du robot : " + QString::number(RobotBoatsRemaining));
+            }
+        }
 
         if (state == robusTurn){ //spawn pop up
             Rdialog = nullptr;
@@ -175,7 +169,7 @@ void PlayWindow::areTurnDetailsReceived(bool coordsR, bool resultR, bool resultP
         }
 
 
-        AreRobotShotcoordsReceived = false;
+        AreRobotShotcoordsReceived = false; //réinitialisation des bools de réception
         IsRobotShotResultReceived = false;
         IsPlayerShotResultReceived = false;
         IsIsGamesFinishedReceived = false;
@@ -195,8 +189,6 @@ void PlayWindow:: resultRobot(int resultRobot)
     Rdialog -> setResultRobot(resultRobot, coords);
     Rdialog -> setAttribute (Qt:: WA_DeleteOnClose);
     Rdialog -> setModal(true);
-    //Rdialog -> setFixedSize(500,300);
-    //Rdialog -> show();
 
     connect(Rdialog, &QDialog::finished, this, [this]() {
         Rdialog = nullptr;
@@ -245,8 +237,8 @@ bool PlayWindow::eventFilter(QObject *obj, QEvent *event)
     if (obj == ui->attaqueCoords && event->type() == QEvent::KeyPress) {
         auto *key = static_cast<QKeyEvent *>(event);
         if (key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter) {
-            ui->attaquer->click();   // your place/preview button
-            return true;            // swallow the key so no line break is added
+            ui->attaquer->click();
+            return true;
         }
     }
     return QDialog::eventFilter(obj, event);
