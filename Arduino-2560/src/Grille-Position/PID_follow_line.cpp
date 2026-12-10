@@ -11,7 +11,7 @@ constexpr float chiffreMagiqueGauche = 0.025;
 unsigned long Last_Time = 0;
 float Past_Error = 0;
 float KD_N = 1;
-float KP_N = .125;
+float KP_N = .1;
 
 float Capteurs_Left;
 float Capteurs_Middle;

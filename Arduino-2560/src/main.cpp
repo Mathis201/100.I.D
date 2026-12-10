@@ -56,7 +56,7 @@ void setup() {
     Serial1.begin(9600);
     srand(analogRead(A0));
 
-    audio_init(25);
+    audio_init(15);
     initLineSensor();
     initServo();
     initSerialManager(Serial1);
