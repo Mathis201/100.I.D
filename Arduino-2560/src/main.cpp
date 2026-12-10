@@ -25,6 +25,7 @@ enum RobotState {
 
 constexpr int dropperMovementDelay = 1500;
 constexpr int puckGateMovementDelay = 1000;
+constexpr int kDelayAfterDrop = 1500;
 
 // TODO: validate robot start position
 constexpr Position robotStartPosition = Position{GridCoord{8, 7}, RobotOrientation::Y_NEGATIVE};
@@ -55,7 +56,7 @@ void setup() {
     Serial1.begin(9600);
     srand(analogRead(A0));
 
-    audio_init(15);
+    audio_init(25);
     initLineSensor();
     initServo();
     initSerialManager(Serial1);
@@ -77,7 +78,7 @@ void loop() {
         if (!error) {
             Serial.println(String(F("DEBUG received game request: ")) + (int)gameRequested);
 
-            if (gameRequested) {
+            if (gameRequested && !(currentRobotState == INITIAL_SETUP || currentRobotState == WAIT_FOR_GRID_AND_ALGORITHM)) {
                 switchRobotState(INITIAL_SETUP);
             }
         }
@@ -125,10 +126,11 @@ void loop() {
 
     switch (currentRobotState) {
     case INITIAL_SETUP: {
-        audio_jouer(Son::START);
         if (!isGridMovementFinished()) {
             updateGridNavigation();
         } else {
+            audio_jouer(Son::START);
+
             resetGameManager();
             receivedGrid = false;
             receivedAlgorithmStrength = false;
@@ -333,7 +335,7 @@ void loop() {
                 }
                 switchRobotState(GAME_OVER);
             } else {
-                targetTime = millis() + dropperMovementDelay;
+                targetTime = millis() + kDelayAfterDrop;
                 timerRunning = true;
             }
         }
@@ -358,5 +360,5 @@ void loop() {
         break;
     }
 
-    delay(10);
+    delay(5);
 }
