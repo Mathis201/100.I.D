@@ -4,6 +4,7 @@
         <file>Images_App/Victoire_2.png</file>
         <file>Images_App/Defaite_2.png</file>
         <file>Images_App/Navirus.png</file>
+        <file>navirus_logo.png</file>
     </qresource>
     <qresource prefix="/Simon">
         <file>Images_App/Simon.png</file>
