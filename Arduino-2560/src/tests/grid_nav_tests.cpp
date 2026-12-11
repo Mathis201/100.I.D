@@ -123,7 +123,7 @@ void testBackAndForth() {
     resetGridPosition(Position{{8, 7}, RobotOrientation::Y_NEGATIVE});
 
     while (true) {
-        requestPinDropPosition(GridCoord{3, 3});
+        requestPinDropPosition(GridCoord{3, 0});
         runTestUntilOver();
 
         delay(2000);
