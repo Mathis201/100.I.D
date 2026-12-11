@@ -8,5 +8,6 @@
     <qresource prefix="/Simon">
         <file>Images_App/Simon.png</file>
         <file>Images_App/navirus_logo.png</file>
+        <file>Images_App/100I.D.png</file>
     </qresource>
 </RCC>
