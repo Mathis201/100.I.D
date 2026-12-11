@@ -120,7 +120,7 @@ background-color: rgb(100, 89, 88);</string>
           <string/>
          </property>
          <property name="pixmap">
-          <pixmap>navirus_logo.png</pixmap>
+          <pixmap resource="ressources.qrc">:/Simon/Images_App/navirus_logo.png</pixmap>
          </property>
          <property name="scaledContents">
           <bool>true</bool>
@@ -331,6 +331,8 @@ border-radius: 30px
    </item>
   </layout>
  </widget>
- <resources/>
+ <resources>
+  <include location="ressources.qrc"/>
+ </resources>
  <connections/>
 </ui>
